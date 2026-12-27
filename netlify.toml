@@ -1,0 +1,3 @@
+[build]
+  command = "npx vite build web --outDir dist"
+  publish = "web/dist"
