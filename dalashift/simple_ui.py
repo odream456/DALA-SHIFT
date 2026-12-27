@@ -11,14 +11,20 @@ import json
 import math
 
 import pandas as pd
-import streamlit as st
+try:
+    import streamlit as st
+    _cache_data = st.cache_data
+except ModuleNotFoundError:  # allow non-Streamlit CLI tools (export_static.py, tests) to reuse helpers
+    from functools import lru_cache
+    st = None
+    def _cache_data(*args, **kwargs):
+        return lru_cache(maxsize=None)
 import yaml
 
 from .baseline import compare, evaluate_usual, water_deficit
 from .crops import load_crop_table
 from .i18n import CROP_NAMES, DISTRICTS, MONTHS
 from .planner import CONFIG, load_planner_config
-from .planner_ui import _run
 from .smap import summary as smap_summary
 from .hls import farmer_line as hls_line, summary as hls_summary
 
@@ -212,19 +218,19 @@ def wt(key: str, lang: str, **kw) -> str:
     return s.format(**kw) if kw else s
 
 
-@st.cache_data(show_spinner=False)
+@_cache_data(show_spinner=False)
 def uzs_per_usd() -> float:
     cfg = yaml.safe_load((CONFIG / "retail_to_farmgate.yaml").read_text(encoding="utf-8"))
     return float(cfg.get("uzs_per_usd") or 12000.0)
 
 
-@st.cache_data(show_spinner=False)
+@_cache_data(show_spinner=False)
 def _families() -> dict:
     t = load_crop_table()
     return dict(zip(t.index, t["family"]))
 
 
-@st.cache_data(show_spinner=False)
+@_cache_data(show_spinner=False)
 def _usual(point_json: str, budget: float, rate: float, fresh: int) -> dict:
     return evaluate_usual(json.loads(point_json)["baseline"], budget, rate, fresh)
 
@@ -421,6 +427,7 @@ def render(lang: str, planner_data: dict, summary: dict, points: pd.DataFrame, w
         st.markdown(_field_card(d, summary, budget, lang, sm, hs), unsafe_allow_html=True)
 
     # ---------------------------------------------------------------- plan
+    from .planner_ui import _run
     point = planner_data["points"][f"{d}_field1"]
     pj = json.dumps(point)
     res = _run(pj, float(budget), rate, fresh, MUST_YEARS if must else 0, MUST_YEARS if must else 0)

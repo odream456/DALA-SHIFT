@@ -3,33 +3,57 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DalaShift</title>
-<meta name="description" content="DalaShift: a 5-year crop rotation planner for Uzbek fields, built on NASA data. Team KarPS, NASA Space Apps 2026.">
+<title>DalaShift — Green Spark 2026 Edition</title>
+<meta name="description" content="DalaShift empowers farmers in Uzbekistan with satellite-powered environmental insights, FAO-56 water calculations, and sustainable 5-year crop rotation planning.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" type="image/png" href="img/favicon.png">
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <div class="brand"><img src="img/dalashift_logo.png" alt="DalaShift" height="34"></div>
-    <div class="seg" id="lang">
-      <button data-v="uz" class="on">Oʻzbekcha</button><button data-v="en">English</button>
+<div class="shell">
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <div class="brand-wrap">
+        <a href="#home" class="brand" id="brandHome" aria-label="DalaShift Home">
+          <img src="img/dalashift_logo.png" alt="DalaShift" height="36">
+        </a>
+        <span class="edition-pill" id="editionPill">Green Spark 2026</span>
+      </div>
+      <div class="top-actions">
+        <button class="demo-btn" id="demoQuickBtn" type="button"></button>
+        <div class="seg" id="lang">
+          <button data-v="uz" class="on" type="button">Oʻzbekcha</button>
+          <button data-v="en" type="button">English</button>
+        </div>
+      </div>
     </div>
+    <nav class="main-nav wrap" id="nav" aria-label="Primary navigation">
+      <button data-v="home" class="on" type="button" data-uz="Bosh sahifa" data-en="Home">Bosh sahifa</button>
+      <button data-v="dashboard" type="button" data-uz="Boshqaruv paneli" data-en="Dashboard">Boshqaruv paneli</button>
+      <button data-v="monitoring" type="button" data-uz="Dala monitoringi" data-en="Field Monitoring">Dala monitoringi</button>
+      <button data-v="planner" type="button" data-uz="Almashlab ekish" data-en="Rotation Planner">Almashlab ekish</button>
+      <button data-v="water" type="button" data-uz="Suv kalkulyatori" data-en="Water Calculator">Suv kalkulyatori</button>
+      <button data-v="greenspark" type="button" data-uz="Green Spark 2026" data-en="Green Spark 2026">Green Spark 2026</button>
+      <button data-v="methodology" type="button" data-uz="Metodologiya va Arxiv" data-en="Methodology &amp; Original">Metodologiya va Arxiv</button>
+    </nav>
   </header>
-  <nav class="tabs" id="tabs">
-    <button data-v="farmer" class="on" data-uz="Fermer" data-en="Farmer">Fermer</button>
-    <button data-v="expert" data-uz="Mutaxassislar / For judges &amp; experts" data-en="For judges &amp; experts">Mutaxassislar / For judges &amp; experts</button>
-    <a class="decklink" href="deck/index.html" data-uz="Taqdimot" data-en="Pitch deck">Taqdimot</a>
-  </nav>
-  <main id="farmer"></main>
-  <main id="expert" hidden></main>
-  <footer class="foot" id="foot"></footer>
+
+  <div id="demoBannerSlot" class="wrap"></div>
+
+  <main class="wrap" id="viewRoot">
+    <div class="loading-box" id="bootLoading">DalaShift yuklanmoqda / Loading DalaShift…</div>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap foot-in" id="foot"></div>
+  </footer>
 </div>
-<noscript>DalaShift needs JavaScript to show the plans.</noscript>
+
+<noscript>DalaShift requires JavaScript to run the environmental decision-support tools.</noscript>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="engine.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

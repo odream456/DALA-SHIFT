@@ -1,10 +1,24 @@
-# 🌾 DalaShift — a 5-year crop rotation planner for Uzbek fields
+# 🌾 DalaShift — Green Spark 2026 Edition
 
-**NASA Space Apps Challenge 2026 · Challenge: _Field Shift_**
+**Smarter Agriculture. Healthier Soil. More Efficient Water Use.**
+
+*Originally developed for NASA Space Apps Challenge 2026 (Field Shift); upgraded for Uzbekistan Green Spark 2026 — Innovative Environmental Technologies.*
 
 > *Don't just choose the most profitable crop for this year. Choose the best five-year future for your field.*
 
-**Live app:** https://dalashift.netlify.app · **Pitch deck:** https://dalashift.netlify.app/deck/ · **Code:** https://github.com/FynamicUZ/dalashift · **Telegram bot:** https://t.me/dalashiftbot
+**Live app:** https://dalashift.netlify.app · **Green Spark Deck:** `web/greenspark-deck/index.html` · **Original NASA Space Apps Deck (archived):** `web/deck/index.html` · **Original Video (archived):** `web/video/index.html` · **Code:** https://github.com/FynamicUZ/dalashift · **Telegram bot:** https://t.me/dalashiftbot
+
+### What's New in the Green Spark 2026 Edition
+- **Farm & Field Registration (`dalashift/field_profile.py`, Dashboard):** Register multiple Uzbekistan fields with area (ha), coordinates, 2–5 year crop history, irrigation method, water availability, farmer-configurable crop priorities, and optional skippable soil lab measurements (texture, ECe salinity, organic matter).
+- **Earth Observation Transparency (Field Monitoring):** Live optional **NASA POWER API** lookup alongside verified 1991–2026 NASA POWER climate records, NASA SMAP L4 (9 km), **ESA/Copernicus Sentinel-2 + NASA/USGS Landsat (HLS 30 m)** NDVI, NASA ECOSTRESS (70 m), and a full data provenance table.
+- **Scientific FAO-56 Crop Water Calculator (`dalashift/water_calc.py`, `web/engine.js`):** Interactive `ETc = Kc × ET0`, USDA-SCS effective rain, `1 mm × 1 ha = 10 m³`, furrow/sprinkler/drip irrigation efficiency, whole-field volumes, editable `Kc` coefficients, and FAO-29 salinity threshold checks.
+- **3-Scenario 5-Year Crop Rotation Engine + Custom Plan Comparison:** History-aware optimization generating **Scenario A (Economic Priority)**, **Scenario B (Water Efficiency)**, and **Scenario C (Soil Sustainability)** compared interactively against the farmer's existing or custom 5-year rotation.
+- **DalaShift EcoScore (0–100) (`dalashift/ecoscore.py`):** Transparent 6-dimension environmental indicator with documented weights, risks, recommendations, and explicit uncertainty notes.
+- **Zero-Login Judge Demo Mode & Printable PDF Report:** One-click simulated **Beshkent Illustrative Field (25 ha)** walkthrough, dedicated **DalaShift for Green Spark 2026** section, new Green Spark presentation (`docs/greenspark_deck/`) & video storyboard (`docs/greenspark_video_script.md`), and one-click printable PDF report export — while preserving the original NASA Space Apps pitch deck (`web/deck/`) and video (`web/video/`) completely unchanged.
+
+---
+
+## Original Project Overview (NASA Space Apps 2026)
 
 *Dala* means "field" in Uzbek. DalaShift shows a farmer in Uzbekistan how the climate of **their field**
 has shifted between **1991–2005** and **2011–2026** (NASA POWER). It then builds a **5-year crop rotation plan**
