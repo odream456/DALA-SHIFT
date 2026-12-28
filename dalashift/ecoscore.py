@@ -25,11 +25,22 @@ Dimension weights (total = 100 points)
 """
 from __future__ import annotations
 
+import math
 from typing import Any
 
 import pandas as pd
 
 from .crops import BASELINE, load_crop_table
+
+
+def _round1(x: float) -> float:
+    """Deterministic half-up rounding to 1 decimal place (matches JS Math.round(x * 10) / 10)."""
+    return math.floor(x * 10.0 + 0.5 + 1e-12) / 10.0
+
+
+def _round0(x: float) -> int:
+    """Deterministic half-up rounding to nearest integer (matches JS Math.round(x))."""
+    return int(math.floor(x + 0.5 + 1e-12))
 
 ECOSCORE_WEIGHTS = {
     "water_efficiency": 30,
@@ -94,7 +105,7 @@ def compute_ecoscore(
         budget_pts = 6.0 + min(max(margin_ratio, 0.0) * 6.0, 2.0)
     else:
         budget_pts = max(0.0, 4.0 - 2.0 * years_over_budget)
-    water_score = round(min(30.0, max(0.0, water_rel_pts + budget_pts)), 1)
+    water_score = _round1(min(30.0, max(0.0, water_rel_pts + budget_pts)))
 
     if years_over_budget == 0:
         positives.append(
@@ -119,7 +130,7 @@ def compute_ecoscore(
     unique_crops = set(all_crops)
     fam_pts = min(len(families), 4) * 3.5  # up to 14 pts for 4+ botanical families
     crop_pts = min(len(unique_crops), 4) * 1.5  # up to 6 pts for 4+ distinct crops
-    diversity_score = round(min(20.0, fam_pts + crop_pts), 1)
+    diversity_score = _round1(min(20.0, fam_pts + crop_pts))
 
     if len(families) >= 3:
         positives.append(f"Rotates across {len(families)} distinct botanical families and {len(unique_crops)} crops.")
@@ -142,7 +153,7 @@ def compute_ecoscore(
         if set.intersection(fam_seq[i], fam_seq[i + 1], fam_seq[i + 2]):
             fam_streaks += 1
     cotton_run_broken = "cotton_run" in (plan.get("broken_rules") or [])
-    mono_score = round(max(0.0, 15.0 - 4.0 * repeats - 4.0 * fam_streaks - (3.0 if cotton_run_broken else 0.0)), 1)
+    mono_score = _round1(max(0.0, 15.0 - 4.0 * repeats - 4.0 * fam_streaks - (3.0 if cotton_run_broken else 0.0)))
 
     if repeats == 0 and fam_streaks == 0:
         positives.append("No consecutive single-crop repeats or 3-year same-family streaks.")
@@ -175,7 +186,7 @@ def compute_ecoscore(
     # Give modest credit for general residue diversity if winter cover + legumes both exist
     if winter_cover_years >= 1 and legume_years >= 1 and soil_pts < 6.0:
         soil_pts = min(10.0, soil_pts + 2.0)
-    soil_score = round(min(10.0, soil_pts), 1)
+    soil_score = _round1(min(10.0, soil_pts))
 
     if winter_cover_years >= 2 or perennial_years >= 2:
         positives.append("Provides winter and/or perennial vegetative soil cover that helps protect against wind and water erosion.")
@@ -212,7 +223,7 @@ def compute_ecoscore(
         sal_pts = 2.5  # neutral partial score when salinity is unmeasured
         uncertainty.append("Soil salinity (ECe) was not provided — salinity compatibility uses a neutral baseline and should be verified with a local soil test.")
 
-    compat_score = round(min(10.0, climate_pts + sal_pts), 1)
+    compat_score = _round1(min(10.0, climate_pts + sal_pts))
 
     if not prev:
         uncertainty.append("Previous crop history was not entered — Year 1 continuity is evaluated without prior-season context.")
@@ -225,7 +236,7 @@ def compute_ecoscore(
             f"Low reported soil organic matter ({soil_organic_matter_pct:.1f}%): prioritize alfalfa, legumes, and residue retention."
         )
 
-    total_score = int(round(min(100.0, max(0.0, water_score + diversity_score + mono_score + legume_score + soil_score + compat_score))))
+    total_score = _round0(min(100.0, max(0.0, water_score + diversity_score + mono_score + legume_score + soil_score + compat_score)))
 
     components = {
         "water_efficiency": {

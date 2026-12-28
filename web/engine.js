@@ -4,9 +4,9 @@
  *   1. Field profile validation (mirrors dalashift/field_profile.py)
  *   2. FAO-56 Crop Water Requirement Calculator (mirrors dalashift/water_calc.py)
  *   3. DalaShift EcoScore 0-100 (mirrors dalashift/ecoscore.py)
- *   4. Exact 5-year history-aware rotation optimizer across Economic, Water Efficiency,
+ *   4. History-aware 5-year rotation optimizer across Economic, Water Efficiency,
  *      Soil Sustainability, and Balanced scenarios + Custom Baseline comparison (mirrors dalashift/planner.py)
- *   5. Optional live NASA POWER climatology API fetch with transparent error handling
+ *   5. Optional NASA POWER monthly climatology API fetch (/api/temporal/climatology/point) with error handling
  *   6. Printable / PDF Field Analysis Report generator
  */
 (function (global) {
@@ -326,22 +326,23 @@
     var unfitClim = (plan.broken_rules || []).indexOf('climate') >= 0;
     var climPts = Math.max(0, 6 - (unfitClim ? 3 : 0) - 1.2 * highHeat - 1.0 * frostYrs);
 
-    var salPts = 2.5, salBad = [];
+    var salPts = 2.5, salMismatches = 0, salBad = [];
     if (soilEce !== null) {
       years.forEach(function (y) {
         y.crops.forEach(function (c) {
           if (cat[c] && soilEce > cat[c].salinity_ece_threshold) {
+            salMismatches += 1;
             if (salBad.indexOf(c) < 0) { salBad.push(c); }
           }
         });
       });
-      if (!salBad.length) {
+      if (salMismatches === 0) {
         salPts = 4.0;
         positives.push(uz ? 'Barcha ekinlar kiritilgan shoʻrlanish darajasiga (ECe ' + soilEce.toFixed(1) + ' dS/m) mos keladi.' : 'All planned crops fit measured soil salinity (ECe ' + soilEce.toFixed(1) + ' dS/m, FAO-29).');
       } else {
-        salPts = Math.max(0, 4 - 1.5 * salBad.length);
+        salPts = Math.max(0, 4 - 1.5 * salMismatches);
         var badNames = salBad.map(function (c) { return cat[c].name[lang]; }).join(', ');
-        risks.push(uz ? 'Tuproq shoʻrlanishi (' + soilEce.toFixed(1) + ' dS/m) FAO-29 chegarasidan yuqori: ' + badNames + '.' : 'Measured soil salinity (' + soilEce.toFixed(1) + ' dS/m) exceeds FAO-29 thresholds for: ' + badNames + '.');
+        risks.push(uz ? 'Tuproq shoʻrlanishi (' + soilEce.toFixed(1) + ' dS/m) FAO-29 chegarasidan ' + salMismatches + ' ekin-yilda yuqori: ' + badNames + '.' : 'Measured soil salinity (' + soilEce.toFixed(1) + ' dS/m) exceeds FAO-29 thresholds in ' + salMismatches + ' crop-year(s): ' + badNames + '.');
         recs.push(uz ? 'Shoʻrga chidamli ekinlar (arpa, paxta, joʻxori, bugʻdoy) yoki drenaj/shoʻr yuvishni koʻrib chiqing.' : 'Favor salt-tolerant crops (barley, cotton, sorghum, winter wheat) or verify field drainage.');
       }
     } else {
@@ -645,7 +646,7 @@
       profit_per_year: py,
       profit_per_year_range: { low: Math.min(py * (1 - u), py * (1 + u)), high: Math.max(py * (1 - u), py * (1 + u)) },
       water_total: Math.round(ev.waterTotal),
-      water_per_year: Math.round(ev.waterTotal / 5),
+      water_per_year: ev.waterTotal / 5,
       gross_water_total: Math.round(ev.waterTotal / eff),
       gross_water_per_year: Math.round((ev.waterTotal / 5) / eff),
       field_net_total: Math.round(ev.waterTotal * area),
@@ -849,7 +850,7 @@
     };
   }
 
-  // ------------------------------------------------------------------ 5. Live NASA POWER API
+  // ------------------------------------------------------------------ 5. NASA POWER Monthly Climatology API
   function fetchLiveNasaPower(lat, lon) {
     var url = 'https://power.larc.nasa.gov/api/temporal/climatology/point'
       + '?parameters=T2M_MAX,T2M_MIN,PRECTOTCORR,RH2M,WS2M,ALLSKY_SFC_SW_DWN'
@@ -985,8 +986,10 @@
       "<div class='kv'><span>" + escHtml(uz ? 'Vegetatsiya yomgʻiri (Apr–Okt)' : 'Growing-Season Rain (Apr–Oct)') + "</span><b>" + Math.round(station.then.gs_rain) + " → " + Math.round(station.now.gs_rain) + " mm</b></div>" +
       "<div class='kv'><span>" + escHtml(uz ? 'Referens ET0 (Apr–Okt)' : 'Reference ET0 (Apr–Oct)') + "</span><b>" + Math.round(station.then.gs_et0) + " → " + Math.round(station.now.gs_et0) + " mm</b></div>" +
       "</div>" +
-      (station.smap ? "<p><b>NASA SMAP L4 (9 km):</b> " + escHtml(uz ? 'Bahor → yoz namlik pasayishi −' + station.smap.drop_pct + '% (' + station.smap.year + ').' : 'Spring-to-summer root-zone soil moisture drop −' + station.smap.drop_pct + '% (' + station.smap.year + ') without irrigation.') + "</p>" : '') +
-      (station.hls ? "<p><b>ESA/Copernicus Sentinel-2 + NASA/USGS Landsat (HLS 30 m):</b> " + escHtml(station.hls_line[lang]) + " (Peak NDVI " + station.hls.peak + " on " + station.hls.peak_date + ").</p>" : '') +
+      (station.smap ? "<p><b>NASA SMAP L4 (9 km gridded estimate):</b> " + escHtml(uz
+        ? 'Tayanch katak uchun NASA SMAP L4 maʼlumotlari ' + station.smap.year + '-yil bahoridan (' + station.smap.spring + ' m³/m³) yozigacha (' + station.smap.summer + ' m³/m³) taxminiy ildiz qatlami namligi ~' + station.smap.drop_pct + '% ga pasayganini koʻrsatadi (mintaqaviy katakli baho, alohida dala yoki sugʻorish oʻlchovi emas).'
+        : 'NASA SMAP L4 data for the reference grid indicate an approximately ' + station.smap.drop_pct + '% decline in estimated root-zone soil moisture between spring (' + station.smap.spring + ' m³/m³) and summer (' + station.smap.summer + ' m³/m³) ' + station.smap.year + '. Regional gridded estimate, not a direct farm or irrigation measurement.') + "</p>" : '') +
+      (station.hls ? "<p><b>ESA/Copernicus Sentinel-2 + NASA/USGS Landsat (HLS 30 m point series):</b> " + escHtml(station.hls_line[lang]) + " (Peak NDVI " + station.hls.peak + " on " + station.hls.peak_date + "; point reference observation, not a farm polygon average).</p>" : '') +
 
       "<h2>4. " + escHtml(uz ? '5 yillik almashlab ekish ssenariylari va taqqoslash' : '5-Year Crop Rotation Scenarios & Comparison') + "</h2>" +
       "<table><tr><th>" + escHtml(uz ? 'Ssenariy' : 'Scenario') + "</th><th>" + escHtml(uz ? '5 yillik ketma-ketlik' : '5-Year Sequence') + "</th><th>" + escHtml(uz ? 'Oʻrtacha sof suv' : 'Avg Net Water') + "</th><th>" + escHtml(uz ? '5 yillik brutto (' + field.area_ha + ' ga)' : '5-Yr Gross (' + field.area_ha + ' ha)') + "</th><th>EcoScore</th></tr>" +
@@ -1002,7 +1005,7 @@
 
       "<h2>7. " + escHtml(uz ? 'Model taxminlari, cheklovlar va tavsiyalar' : 'Model Assumptions, Limitations & Recommendations') + "</h2>" +
       "<ul>" +
-      "<li>" + escHtml(uz ? 'Suv ehtiyoji FAO-56 (ETc = Kc × ET0) va USDA-SCS samarali yogʻin usuli bilan hisoblangan model bahosidir; u oʻlchangan faktik suv sarfi emas.' : 'Crop water figures are FAO-56 (ETc = Kc × ET0) + USDA-SCS model estimates, NOT measured farm consumption.') + "</li>" +
+      "<li>" + escHtml(uz ? 'Suv ehtiyoji FAO-56 asosidagi taxminiy ekin suv talabi (ETc = Kc × ET0 va USDA-SCS model bahosi) boʻlib, oʻlchangan faktik suv sarfi emas. Vaqtinchalik 0,80 ET0 tuzatmasi mahalliy tekshiruvni talab qiladi.' : 'Water figures are FAO-56-based estimated crop water requirements (model estimates), NOT metered farm consumption. The provisional 0.80 ET0 correction requires local validation.') + "</li>" +
       "<li>" + escHtml(uz ? '1 mm suv 1 gektarda = 10 m³. Brutto hajm kiritilgan sugʻorish samaradorligiga bogʻliq va kanal yoʻqotishlarini oʻz ichiga olmaydi.' : '1 mm over 1 ha = 10 m³. Gross volumes depend on field irrigation efficiency and exclude upstream canal losses.') + "</li>" +
       "<li>" + escHtml(uz ? 'Sunʼiy yoʻldosh tasvirlari dala darajasidagi tuproq shoʻrlanishini mustaqil oʻlchamaydi; faqat foydalanuvchi kiritgan tahlil hisobga olinadi.' : 'Satellite imagery alone does not measure field-level soil salinity; salinity checks apply only when user laboratory ECe is supplied.') + "</li>" +
       "<li>" + escHtml(uz ? 'Haqiqiy suv tejash va hosil natijalari yogʻingarchilik, sugʻorish amaliyoti, drenaj va agrotexnikaga bogʻliq.' : 'Actual water savings and yield outcomes depend on rainfall, irrigation practice, field drainage, and management.') + "</li>" +

@@ -1,8 +1,8 @@
 /* DalaShift — Green Spark 2026 Edition Web Application
+ * Static web application with a browser-based JavaScript calculation engine, preprocessed environmental
+ * datasets, browser localStorage persistence, and optional NASA POWER monthly climatology lookup.
  * Preserves DalaShift identity, bilingual UX (O'zbekcha / English), and archived NASA Space Apps assets
- * (deck/ and video/), while adding field registration, live NASA POWER API lookup, FAO-56 water calculator,
- * history-aware 3-scenario 5-year rotation planner, DalaShift EcoScore (0-100), custom baseline comparison,
- * Green Spark 2026 competition section, and printable PDF report export.
+ * (deck/ and video/).
  */
 (function () {
   'use strict';
@@ -294,9 +294,11 @@
       "<div class='hero-stat'><div class='k'>" + (uz ? 'NASA POWER · QARSHI (1991–2026)' : 'NASA POWER · KARSHI (1991–2026)') + "</div>" +
       "<div class='v'>" + Math.round(karshi.then.hot_days) + " → " + Math.round(karshi.now.hot_days) + " " + (uz ? 'jazirama kun/yil' : 'very hot days/yr') + "</div>" +
       "<div class='d'>" + (uz ? '35 °C dan issiq kunlar soni oshmoqda; mavsumiy yomgʻir ' + Math.round(karshi.then.gs_rain) + ' → ' + Math.round(karshi.now.gs_rain) + ' mm.' : 'Days above 35 °C rising; Apr–Oct rain shifted ' + Math.round(karshi.then.gs_rain) + ' → ' + Math.round(karshi.now.gs_rain) + ' mm.') + "</div></div>" +
-      "<div class='hero-stat'><div class='k'>" + (uz ? 'NASA SMAP L4 · TUPROQ NAMLIGI' : 'NASA SMAP L4 · ROOT-ZONE SOIL MOISTURE') + "</div>" +
-      "<div class='v'>" + (karshi.smap ? ('−' + karshi.smap.drop_pct + '%') : '9 km') + "</div>" +
-      "<div class='d'>" + (uz ? 'Kanal suvisiz ildiz qatlami namligi bahordan yozgacha keskin pasayadi.' : 'Spring-to-summer soil drying without canal irrigation (9 km observation).') + "</div></div>" +
+      "<div class='hero-stat'><div class='k'>" + (uz ? 'NASA SMAP L4 · TUPROQ NAMLIGI (QARSHI)' : 'NASA SMAP L4 · KARSHI REFERENCE GRID') + "</div>" +
+      "<div class='v'>" + (karshi.smap ? ('~' + karshi.smap.drop_pct + '% ' + (uz ? 'pasayish' : 'decline')) : '9 km') + "</div>" +
+      "<div class='d'>" + (uz
+        ? 'Qarshi tayanch katagi uchun 2026-yil bahor–yoz oraligʻida taxminiy ildiz qatlami namligi pasayishi (mintaqaviy katakli baho, alohida dala oʻlchovi emas).'
+        : 'Estimated spring-to-summer 2026 root-zone soil moisture decline (0.150 → 0.089 m³/m³); regional gridded estimate, not a farm-level measurement.') + "</div></div>" +
       "<div class='hero-stat'><div class='k'>" + (uz ? 'SHAFFOF ILMIY HISOB' : 'TRANSPARENT SCIENCE ENGINE') + "</div>" +
       "<div class='v'>FAO-56 + EcoScore 0–100</div>" +
       "<div class='d'>" + (uz ? 'Barcha 5 yillik almashlab ekish rejalarini tekshiradi — taxminiy AI javobi emas.' : 'Evaluates every valid 5-year rotation with documented formulas — no black-box guesses.') + "</div></div>" +
@@ -335,8 +337,8 @@
       "<div class='eyebrow'>GREEN SPARK 2026</div>" +
       "<h3>" + (uz ? 'DalaShift for Green Spark 2026' : 'DalaShift for Green Spark 2026') + "</h3>" +
       "<p class='field-hint'>" + (uz
-        ? 'Suvni tejash, tuproqni muhofaza qilish va ekologik taʼsirga qaratilgan yangi taqdimot, video ssenariy va hakamlar uchun 8 bosqichli demo qoʻllanma.'
-        : 'Dedicated environmental presentation deck, new Green Spark video storyboard, and an 8-step zero-login Judge Demo Walkthrough.') + "</p>" +
+        ? 'Suvni tejash, tuproqni muhofaza qilish va ekologik taʼsirga qaratilgan yangi taqdimot, video ssenariy (Markdown storibord) va hakamlar uchun 7 bosqichli demo qoʻllanma.'
+        : 'Dedicated environmental presentation deck, Green Spark video script/storyboard (Markdown — not yet rendered as MP4), and a 7-step zero-login Judge Demo Walkthrough.') + "</p>" +
       "<div style='display:flex;gap:8px;flex-wrap:wrap;margin-top:12px'>" +
       "<button class='btn sm' data-go='greenspark' type='button'>" + (uz ? 'Green Spark boʻlimini ochish' : 'Open Green Spark Section') + "</button>" +
       "<a class='btn secondary sm' href='greenspark-deck/index.html' target='_blank' rel='noopener'>" + (uz ? 'Green Spark taqdimoti' : 'Green Spark Deck') + "</a>" +
@@ -484,7 +486,7 @@
       "<div class='eyebrow'>" + (uz ? 'FERMER BOSHQARUV PANELI' : 'FARMER & ENVIRONMENTAL DASHBOARD') + "</div>" +
       "<h1 class='page-title'>" + esc(field.field_name) + "</h1>" +
       "<p class='page-sub'>" + esc(field.region) + " · " + esc(field.district) + " · <b>" + field.area_ha + " ha</b> · " +
-      (uz ? 'Eng yaqin NASA POWER stansiyasi: ' : 'Nearest NASA POWER station: ') + esc(station.name[S.lang]) + " (~" + stInfo.distanceKm + " km)</p>" +
+      (uz ? 'Mintaqaviy tayanch stansiya: ' : 'Regional reference station: ') + esc(station.name[S.lang]) + " (~" + stInfo.distanceKm + " km)</p>" +
       "</div><div style='display:flex;gap:8px;flex-wrap:wrap'>" +
       "<button class='btn sm' data-act='new-field' type='button'>" + icon('plus', '#fff', 15) + ' ' + (uz ? 'Yangi dala' : 'Register Field') + "</button>" +
       "<button class='btn secondary sm' data-act='edit-field' type='button'>" + (uz ? 'Tahrirlash' : 'Edit Field') + "</button>" +
@@ -548,8 +550,8 @@
       "<tr><th>" + (uz ? 'Koʻrsatkich' : 'Indicator') + "</th><th>" + (uz ? 'Qiymat' : 'Value') + "</th><th>" + (uz ? 'Manba / Turi' : 'Source / Type') + "</th></tr>" +
       "<tr><td>" + (uz ? 'Vegetatsiya yomgʻiri (Apr–Okt)' : 'Growing-season rain (Apr–Oct)') + "</td><td><b>" + Math.round(station.then.gs_rain) + " → " + Math.round(station.now.gs_rain) + " mm</b></td><td><span class='badge blue'>NASA POWER (Historical)</span></td></tr>" +
       "<tr><td>" + (uz ? 'Referens ET0 (Apr–Okt)' : 'Reference ET0 (Apr–Oct)') + "</td><td><b>" + Math.round(station.then.gs_et0) + " → " + Math.round(station.now.gs_et0) + " mm</b></td><td><span class='badge blue'>FAO-56 / NASA POWER</span></td></tr>" +
-      "<tr><td>" + (uz ? 'Ildiz qatlami namligi (bahor → yoz)' : 'Root-zone soil moisture (spring → summer)') + "</td><td><b>" + (station.smap ? (station.smap.spring + ' → ' + station.smap.summer + ' (−' + station.smap.drop_pct + '%)') : (uz ? 'Pilot hududdan tashqarida' : 'Outside pilot zone')) + "</b></td><td><span class='badge blue'>NASA SMAP L4 (9 km)</span></td></tr>" +
-      "<tr><td>" + (uz ? 'Vegetatsiya yashilligi (NDVI choʻqqisi)' : 'Vegetation greenness (Peak NDVI)') + "</td><td><b>" + (station.hls ? (station.hls.peak + ' (' + station.hls.peak_date + ')') : (uz ? 'Pilot hududdan tashqarida' : 'Outside pilot zone')) + "</b></td><td><span class='badge ok'>ESA Sentinel-2 + Landsat HLS (30 m)</span></td></tr>" +
+      "<tr><td>" + (uz ? 'Ildiz qatlami namligi (bahor → yoz, tayanch katak)' : 'Root-zone soil moisture (spring → summer, reference grid)') + "</td><td><b>" + (station.smap ? (station.smap.spring + ' → ' + station.smap.summer + ' m³/m³ (~' + station.smap.drop_pct + '% ' + (uz ? 'pasayish' : 'decline') + ')') : (uz ? 'Tayyorlangan qator mavjud emas (faqat Qarshi/Fargʻona pilot)' : 'Not available (Karshi & Fergana pilots only)')) + "</b></td><td><span class='badge blue'>NASA SMAP L4 (9 km gridded)</span></td></tr>" +
+      "<tr><td>" + (uz ? 'Vegetatsiya yashilligi (NDVI nuqta choʻqqisi)' : 'Vegetation greenness (point NDVI peak)') + "</td><td><b>" + (station.hls ? (station.hls.peak + ' (' + station.hls.peak_date + ')') : (uz ? 'Tayyorlangan qator mavjud emas (faqat Qarshi/Fargʻona pilot)' : 'Not available (Karshi & Fergana pilots only)')) + "</b></td><td><span class='badge ok'>ESA Sentinel-2 + Landsat HLS (30 m point)</span></td></tr>" +
       "<tr><td>" + (uz ? 'Tuproq shoʻrlanishi (ECe)' : 'Measured soil salinity (ECe)') + "</td><td><b>" + (field.soil_salinity_ece ? (field.soil_salinity_ece + ' dS/m') : (uz ? 'Kiritilmagan' : 'Not provided')) + "</b></td><td><span class='badge " + (field.is_demo ? 'demo' : '') + "'>" + (field.is_demo ? (uz ? 'Namuna demo' : 'Simulated Demo') : (uz ? 'Foydalanuvchi kiritmasi' : 'User-provided')) + "</span></td></tr>" +
       "</table></div></div></div>";
 
@@ -599,25 +601,28 @@
         ? 'NASA POWER meteorologiyasi, NASA SMAP tuproq namligi, ESA/Copernicus Sentinel-2 + NASA/USGS Landsat (HLS) NDVI va toʻliq maʼlumot shaffofligi.'
         : 'NASA POWER meteorology, NASA SMAP soil moisture, ESA/Copernicus Sentinel-2 + NASA/USGS Landsat (HLS) vegetation monitoring, and full provenance.') + "</p>" +
       "</div><div style='display:flex;gap:8px;flex-wrap:wrap'>" +
-      "<button class='btn sm' data-act='fetch-power' type='button'>" + icon('refresh', '#fff', 15) + ' ' + (uz ? 'Jonli NASA POWER API soʻrovi' : 'Fetch Live NASA POWER API') + "</button>" +
+      "<button class='btn sm' data-act='fetch-power' type='button'>" + icon('refresh', '#fff', 15) + ' ' + (uz ? 'NASA POWER iqlim maʼlumotlarini olish' : 'Fetch NASA POWER Climate Data') + "</button>" +
       "</div></div>";
 
-    // Live API status banner
+    // Optional NASA POWER Climatology API status banner
     if (S.livePowerState === 'loading') {
-      h += "<div class='notice info' style='margin-bottom:14px'>" + icon('satellite', '#18442c', 17) + "<div>" + (uz ? 'NASA POWER API dan dala koordinatalari uchun jonli maʼlumot olinmoqda…' : 'Querying live NASA POWER API for field coordinates (' + Number(field.lat).toFixed(3) + ', ' + Number(field.lon).toFixed(3) + ')…') + "</div></div>";
+      h += "<div class='notice info' style='margin-bottom:14px'>" + icon('satellite', '#18442c', 17) + "<div>" + (uz ? 'NASA POWER oylik iqlim meʼyorlari olinmoqda (/api/temporal/climatology/point)…' : 'Fetching NASA POWER monthly climatological normals (/api/temporal/climatology/point) for (' + Number(field.lat).toFixed(3) + ', ' + Number(field.lon).toFixed(3) + ')…') + "</div></div>";
     } else if (S.livePowerState === 'ok' && S.livePower) {
       var lp = S.livePower;
       h += "<div class='notice info' style='margin-bottom:14px'>" + icon('check', '#18442c', 17) + "<div>" +
-        "<b>" + (uz ? 'Jonli NASA POWER API maʼlumoti olindi' : 'Live NASA POWER API Climatology Retrieved') + "</b> (" + esc(lp.retrieved_at) + " · " + lp.lat.toFixed(3) + "° N, " + lp.lon.toFixed(3) + "° E · <span class='badge ok'>LIVE API</span>)<br>" +
+        "<b>" + (uz ? 'NASA POWER oylik iqlim meʼyorlari olindi' : 'NASA POWER Monthly Climatology Retrieved') + "</b> (" + esc(lp.retrieved_at) + " · " + lp.lat.toFixed(3) + "° N, " + lp.lon.toFixed(3) + "° E · <span class='badge ok'>" + (uz ? 'Oylik iqlim meʼyorlari' : 'Monthly climate normals') + "</span>)<br>" +
         (uz ? 'Iyul oʻrtacha Tmax: ' : 'July mean Tmax: ') + "<b>" + lp.tmax[6].toFixed(1) + " °C</b> · " +
         (uz ? 'Yillik shamol: ' : 'Mean wind (2 m): ') + "<b>" + (lp.wind.reduce(function (a, b) { return a + b; }, 0) / 12).toFixed(1) + " m/s</b> · " +
         (uz ? 'Iyul quyosh radiatsiyasi: ' : 'July solar radiation: ') + "<b>" + lp.solar[6].toFixed(1) + " MJ/m²/day</b> · " +
-        (uz ? 'Iyul nisbiy namlik: ' : 'July RH: ') + "<b>" + lp.rh[6].toFixed(0) + "%</b>" +
+        (uz ? 'Iyul nisbiy namlik: ' : 'July RH: ') + "<b>" + lp.rh[6].toFixed(0) + "%</b><br>" +
+        "<span class='field-hint'>" + (uz
+          ? 'Izoh: Bular koʻp yillik oylik iqlim meʼyorlari boʻlib, real vaqt ob-havo oʻlchovi emas. Ushbu soʻrov faqat maʼlumot uchun va 5 yillik almashlab ekish mexanizmini qayta hisoblamaydi.'
+          : 'Note: These are multi-year monthly climatological values from /api/temporal/climatology/point, not real-time weather observations. This lookup is informational and does not recalculate the crop rotation engine.') + "</span>" +
         "</div></div>";
     } else if (S.livePowerState === 'error') {
       h += "<div class='notice warn' style='margin-bottom:14px'>" + icon('alert', '#6b4c08', 17) + "<div>" +
-        "<b>" + (uz ? 'Jonli NASA POWER API ulanmadi:' : 'Live NASA POWER API unavailable:') + "</b> " + esc(S.livePowerErr) + ". " +
-        (uz ? 'Tasdiqlangan 1991–2026 NASA POWER arxivi koʻrsatilmoqda (hech qanday sunʼiy maʼlumot yaratilmadi).' : 'Displaying the verified 1991–2026 precomputed NASA POWER archive instead (no synthetic data substituted).') +
+        "<b>" + (uz ? 'NASA POWER iqlim API ulanmadi:' : 'NASA POWER Climatology API unavailable:') + "</b> " + esc(S.livePowerErr) + ". " +
+        (uz ? 'Oldindan tayyorlangan 1991–2026 NASA POWER arxivi koʻrsatilmoqda (hech qanday sunʼiy maʼlumot yaratilmadi).' : 'Displaying the preprocessed 1991–2026 NASA POWER archive instead (no synthetic data substituted).') +
         "</div></div>";
     }
 
@@ -625,8 +630,8 @@
     h += "<div class='grid2-wide' style='margin-bottom:16px'>" +
       "<div class='card'><div class='card-head'><h3>" + (uz ? 'Dala xaritasi va NASA POWER katagi (~50 km)' : 'Field Location & NASA POWER Grid Cell (~50 km)') + "</h3><span class='badge blue'>OSM + Esri Imagery</span></div>" +
       "<div id='monMap' class='mapbox'></div>" +
-      "<p class='field-hint' style='margin-top:8px'>" + (uz ? 'Koʻk punktir toʻrtburchak — MERRA-2 (~50 km) meteorologik katak. Dala darajasidagi farqlar Sentinel-2/Landsat HLS (30 m) orqali kuzatiladi.' : 'Dashed blue box shows the ~50 km NASA POWER MERRA-2 meteorological cell. Field-scale vegetation dynamics come from 30 m Sentinel-2/Landsat HLS.') + "</p></div>" +
-      "<div class='card'><h3>" + (uz ? 'Stansiya va iqlim oʻzgarishi (1991–2005 → 2011–2026)' : 'Climate Shift Summary (1991–2005 → 2011–2026)') + "</h3>" +
+      "<p class='field-hint' style='margin-top:8px'>" + (uz ? 'Koʻk punktir toʻrtburchak — yirik (~50 km) MERRA-2 meteorologik katak. Mavjud 30 m HLS kuzatuvi alohida tayanch nuqta uchun boʻlib, butun dala poligoni oʻrtachasi emas.' : 'Dashed blue box shows the coarse (~50 km) NASA POWER MERRA-2 meteorological grid. Existing 30 m HLS series are point-based reference observations, not whole-farm polygon averages.') + "</p></div>" +
+      "<div class='card'><h3>" + (uz ? 'Mintaqaviy tayanch stansiya (1991–2005 → 2011–2026)' : 'Regional Reference Station Climate Shift (1991–2005 → 2011–2026)') + "</h3>" +
       "<p class='field-hint' style='margin-bottom:10px'>" + esc(st.name[S.lang]) + " (" + st.station_id + ") · " + st.elevation_m + " m · ~" + stInfo.distanceKm + " km</p>" +
       "<table><tr><th>" + (uz ? 'Koʻrsatkich' : 'Metric') + "</th><th class='num'>1991–2005</th><th class='num'>2011–2026</th><th class='num'>Δ</th></tr>" +
       [[uz ? 'Jazirama kunlar (>35 °C)' : 'Hot days (>35 °C)', st.then.hot_days, st.now.hot_days, ''],
@@ -657,28 +662,28 @@
 
     // Satellite Vegetation (Sentinel-2 + Landsat HLS) & Soil Moisture (SMAP)
     h += "<div class='grid2' style='margin-bottom:16px'>";
-    h += "<div class='card'><div class='card-head'><h3>" + (uz ? 'Vegetatsiya monitoringi: NDVI (30 m)' : 'Vegetation Monitoring: NDVI (30 m)') + "</h3><span class='badge ok'>ESA/Copernicus Sentinel-2 + NASA/USGS Landsat</span></div>";
+    h += "<div class='card'><div class='card-head'><h3>" + (uz ? 'Vegetatsiya monitoringi: NDVI (30 m nuqta qatori)' : 'Vegetation Monitoring: NDVI (30 m Point Series)') + "</h3><span class='badge ok'>ESA/Copernicus Sentinel-2 + NASA/USGS Landsat</span></div>";
     if (st.hls) {
       h += svgLineChart({ title: 'HLS NDVI', labels: st.hls.weekly_dates, values: st.hls.weekly, color: '#2e7d4f', digits: 2, lo: 0, hi: 1 }) +
         "<p class='field-hint' style='margin-top:6px'><b>" + esc(st.hls_line[S.lang]) + "</b> (" + (uz ? 'Choʻqqi: ' : 'Peak: ') + st.hls.peak + " · " + st.hls.peak_date + "). " +
-        (uz ? 'Sentinel-2 ESA/Copernicus tomonidan taqdim etiladi va NASA/USGS HLS (HLSS30 + HLSL30) tarkibida bulutdan tozalangan.' : 'Sentinel-2 is provided by ESA/Copernicus and harmonized with USGS Landsat in HLS (30 m, Fmask cloud-screened).') + "</p>";
+        (uz ? 'Sentinel-2 ESA/Copernicus tomonidan taqdim etiladi va Landsat bilan HLS (30 m, Fmask) tarkibida birlashtirilgan. Bu alohida tayanch nuqta seriyasi boʻlib, butun dala poligoni oʻrtachasi emas.' : 'Sentinel-2 is provided by ESA/Copernicus and harmonized with USGS Landsat in HLS (30 m, Fmask cloud-screened). This point-based series represents a reference point, not an average across an entire farm polygon.') + "</p>";
     } else {
       h += "<div class='notice warn'>" + icon('satellite', '#6b4c08', 17) + "<div>" + (uz
-        ? 'Bu stansiya uchun 30 m HLS (Sentinel-2 + Landsat) NDVI seriyasi hali yuklanmagan (hozircha Qarshi va Fargʻona pilot hududlari mavjud). Sunʼiy NDVI chizilmaydi.'
-        : '30 m Sentinel-2/Landsat HLS NDVI archive is currently available for Karshi and Fergana pilot stations. DalaShift never fabricates missing satellite curves.') + "</div></div>";
+        ? 'Bu mintaqaviy profil uchun tayyorlangan 30 m HLS (Sentinel-2 + Landsat) NDVI qatori mavjud emas (hozircha faqat Qarshi va Fargʻona pilot tayanch nuqtalari tayyorlangan). Sunʼiy NDVI yaratilmaydi.'
+        : 'Prepared 30 m Sentinel-2/Landsat HLS NDVI time series currently cover Karshi and Fergana pilot reference locations only. Other regional profiles do not have equivalent prepared series.') + "</div></div>";
     }
     h += "</div>";
 
-    h += "<div class='card'><div class='card-head'><h3>" + (uz ? 'Ildiz qatlami tuproq namligi (9 km)' : 'Root-Zone Soil Moisture (9 km)') + "</h3><span class='badge blue'>NASA SMAP L4</span></div>";
+    h += "<div class='card'><div class='card-head'><h3>" + (uz ? 'Ildiz qatlami tuproq namligi (9 km katakli baho)' : 'Root-Zone Soil Moisture (9 km Gridded Estimate)') + "</h3><span class='badge blue'>NASA SMAP L4</span></div>";
     if (st.smap) {
       h += svgLineChart({ title: 'SMAP soil moisture', labels: st.smap.weekly_dates, values: st.smap.weekly, color: '#2a78d6', digits: 2 }) +
         "<p class='field-hint' style='margin-top:6px'>" + (uz
-          ? 'Bahor: ' + st.smap.spring + ' → Yoz: ' + st.smap.summer + ' m³/m³ (−' + st.smap.drop_pct + '%, ' + st.smap.year + '). SMAP sugʻorishni modellashtirmaydi — kanal suvisiz qurish darajasini koʻrsatadi.'
-          : 'Spring: ' + st.smap.spring + ' → Summer: ' + st.smap.summer + ' m³/m³ (−' + st.smap.drop_pct + '%, ' + st.smap.year + '). SMAP L4 does not simulate canal irrigation; it indicates summer irrigation dependence.') + "</p>";
+          ? 'Qarshi/tayanch katak uchun NASA SMAP L4 maʼlumotlari ' + st.smap.year + '-yil bahoridan (' + st.smap.spring + ' m³/m³) yozigacha (' + st.smap.summer + ' m³/m³) taxminiy ildiz qatlami tuproq namligi taxminan ' + st.smap.drop_pct + '% ga pasayganini koʻrsatadi. Bu alohida fermer xoʻjaligi yoki sugʻorish taʼminotining bevosita oʻlchovi emas, balki model-assimilyatsiyalangan mintaqaviy katakli bahodir.'
+          : 'NASA SMAP L4 data for this reference grid indicate an approximately ' + st.smap.drop_pct + '% decline in estimated root-zone soil moisture between spring (' + st.smap.spring + ' m³/m³) and summer (' + st.smap.summer + ' m³/m³) ' + st.smap.year + '. This is a regional gridded model-assimilated estimate, not a direct measurement of an individual farm or its irrigation supply.') + "</p>";
     } else {
       h += "<div class='notice warn'>" + icon('satellite', '#6b4c08', 17) + "<div>" + (uz
-        ? 'Bu stansiya uchun NASA SMAP L4 qatlami hali yuklanmagan (Qarshi va Fargʻona pilot hududlari mavjud).'
-        : 'NASA SMAP L4 point series is currently loaded for Karshi and Fergana pilot stations.') + "</div></div>";
+        ? 'Bu mintaqaviy profil uchun tayyorlangan NASA SMAP L4 vaqt qatori mavjud emas (hozircha faqat Qarshi va Fargʻona pilot tayanch nuqtalari tayyorlangan).'
+        : 'Prepared NASA SMAP L4 time series currently cover Karshi and Fergana pilot reference locations only. Unsupported locations are never fabricated.') + "</div></div>";
     }
     h += "</div></div>";
 
@@ -731,10 +736,10 @@
 
     var h = "<div class='card-head'><div>" +
       "<div class='eyebrow'>FAO-56 · ETc = Kc × ET0</div>" +
-      "<h1 class='page-title'>" + (uz ? 'Ilmiy ekin suv talabi kalkulyatori' : 'Scientific Crop Water Requirement Calculator') + "</h1>" +
+      "<h1 class='page-title'>" + (uz ? 'FAO-56 asosidagi taxminiy ekin suv talabi kalkulyatori' : 'FAO-56-Based Estimated Crop Water Requirement Calculator') + "</h1>" +
       "<p class='page-sub'>" + (uz
-        ? 'FAO-56 metodologiyasi (Allen va boshq., 1998) va USDA-SCS samarali yogʻin hisobi asosida har bir ekin va butun dala (' + field.area_ha + ' ga) uchun suv ehtiyojini hisoblang.'
-        : 'Calculate seasonal crop evapotranspiration, net irrigation, and gross field delivery for ' + esc(field.field_name) + ' (' + field.area_ha + ' ha) using FAO-56 methodology.') + "</p>" +
+        ? 'FAO-56 metodologiyasi (Allen va boshq., 1998) va USDA-SCS samarali yogʻin modeli asosida ' + esc(field.field_name) + ' (' + field.area_ha + ' ga) uchun taxminiy suv ehtiyojini hisoblang. Natijalar model baholaridir.'
+        : 'Estimate seasonal crop evapotranspiration, net irrigation, and gross field delivery for ' + esc(field.field_name) + ' (' + field.area_ha + ' ha) using FAO-56 methodology. All outputs are model estimates, not metered consumption.') + "</p>" +
       "</div><button class='btn subtle sm' data-act='wc-reset' type='button'>" + (uz ? 'FAO-56 standart qiymatlarga qaytarish' : 'Reset to FAO-56 Defaults') + "</button></div>";
 
     h += "<div class='grid2-wide' style='margin-bottom:16px'>";
@@ -786,8 +791,8 @@
       "<div class='kpi-card'><div class='l'>" + (uz ? 'Butun dala — brutto (' + field.area_ha + ' ga)' : 'Whole Field — Gross (' + field.area_ha + ' ha)') + "</div><div class='v'>" + num(res.field_total.gross_m3, S.lang) + " m³</div><div class='s'>" + fmt1(res.field_total.gross_m3 / 1000, S.lang) + (uz ? ' ming m³' : ' thousand m³') + "</div></div>" +
       "</div>" +
       "<div class='notice warn'>" + icon('alert', '#6b4c08', 17) + "<div>" + (uz
-        ? 'Bu FAO-56 modeli asosidagi <b>taxminiy ekin suv ehtiyoji</b> boʻlib, oʻlchangan faktik suv sarfi emas. Yetishmayotgan parametrlar: ' + res.missing.join(', ') + '.'
-        : 'This is an <b>estimated crop water requirement</b> (FAO-56 model), NOT measured farm water consumption. Missing field parameters: ' + res.missing.join(', ') + '.') + "</div></div>" +
+        ? 'Bu <b>FAO-56 asosidagi taxminiy ekin suv talabi</b> (model bahosi) boʻlib, oʻlchangan faktik suv sarfi emas. Haqiqiy suv sarfi hisoblagich yoki dala oʻlchovini talab qiladi; brutto hajm sugʻorish FIK taxminiga, sof hisob esa mahalliy kalibrlashni talab qiluvchi vaqtinchalik 0,80 ET0 tuzatmasiga bogʻliq. Yetishmayotgan parametrlar: ' + res.missing.join(', ') + '.'
+        : 'These are <b>FAO-56-based estimated crop water requirements</b> (model estimates). Actual farm water use requires metered or field-measured data; gross delivery depends on assumed irrigation efficiency, and the provisional 0.80 ET0 bias factor requires local validation. Missing parameters: ' + res.missing.join(', ') + '.') + "</div></div>" +
       "</div></div>";
 
     // Comparison chart across all 14 crops
@@ -976,7 +981,7 @@
     var uz = S.lang === 'uz';
     var steps = [
       { n: 1, title: uz ? 'Namuna dalani ochish (Roʻyxatdan oʻtishsiz)' : 'Open the Simulated Sample Farm (Zero Login)', desc: uz ? 'Qashqadaryo (Beshkent, 25 ga) namuna dalasini faollashtiring.' : 'Load Beshkent Illustrative Field (25 ha, Kashkadarya, furrow irrigation).', act: 'demo-go', target: 'dashboard' },
-      { n: 2, title: uz ? 'Sunʼiy yoʻldosh va iqlim maʼlumotlarini koʻrish' : 'Inspect Environmental & Satellite Telemetry', desc: uz ? 'NASA POWER (35 yil), NASA SMAP va ESA Sentinel-2 + Landsat HLS NDVI ni tekshiring.' : 'Review NASA POWER (1991–2026), NASA SMAP drying, ESA/Copernicus Sentinel-2 + Landsat NDVI, and live NASA POWER API.', act: 'demo-go', target: 'monitoring' },
+      { n: 2, title: uz ? 'Sunʼiy yoʻldosh va iqlim maʼlumotlarini koʻrish' : 'Inspect Environmental & Satellite Telemetry', desc: uz ? 'NASA POWER (1991–2026), Qarshi pilot NASA SMAP va ESA Sentinel-2 + Landsat HLS NDVI hamda ixtiyoriy NASA POWER oylik iqlim soʻrovini tekshiring.' : 'Review NASA POWER (1991–2026), Karshi pilot NASA SMAP gridded moisture, ESA/Copernicus Sentinel-2 + Landsat HLS point NDVI, and optional NASA POWER monthly climatology.', act: 'demo-go', target: 'monitoring' },
       { n: 3, title: uz ? 'Avvalgi ekin tarixi va tuproq kiritmalarini koʻrish' : 'Explore Assumed Crop History & Optional Soil Inputs', desc: uz ? 'Paxta → Bugʻdoy → Paxta tarixi va ECe 3,2 dS/m (simulyatsiya) kiritmalarini koʻring.' : 'Inspect assumed Cotton → Wheat → Cotton history and illustrative ECe 3.2 dS/m soil test.', act: 'demo-go', target: 'dashboard' },
       { n: 4, title: uz ? 'FAO-56 suv kalkulyatorini ishga tushirish' : 'Run the FAO-56 Crop Water Requirement Calculator', desc: uz ? 'ETc = Kc × ET0, 1 mm/ga = 10 m³ va 25 ga brutto sugʻorish hajmini hisoblang.' : 'Test editable Kc values, furrow vs drip efficiency, and compare all 14 crops across 25 ha.', act: 'demo-go', target: 'water' },
       { n: 5, title: uz ? '3 ta 5 yillik almashlab ekish ssenariysini solishtirish' : 'Generate & Compare 3 Five-Year Rotation Scenarios', desc: uz ? 'Iqtisodiy, Suv tejamkor va Tuproq barqarorligi ssenariylarini odatiy reja bilan solishtiring.' : 'Compare Scenario A (Economic), B (Water Efficiency), and C (Soil Sustainability) vs usual Wheat ↔ Cotton.', act: 'demo-go', target: 'planner' },
@@ -986,7 +991,7 @@
 
     var storyboard = [
       ['0:00–0:10', uz ? 'Ekologik muammo' : 'Environmental Crisis', uz ? 'Qarshi vohasining NASA tasviri — quruq iqlimdagi suv va tuproq bosimi.' : 'NASA MODIS Terra view of Karshi oasis — rising heat and water pressure on irrigated land.'],
-      ['0:10–0:22', uz ? 'Iqlim va tuproq dalillari' : 'Climate & Soil Evidence', uz ? 'NASA POWER: 96 → 104 jazirama kun; NASA SMAP: yozgacha −41% tuproq qurishi.' : 'NASA POWER 96 → 104 hot days/yr; NASA SMAP −41% spring-to-summer soil drying.'],
+      ['0:10–0:22', uz ? 'Iqlim va tuproq dalillari' : 'Climate & Soil Evidence', uz ? 'NASA POWER: 96 → 104 jazirama kun; NASA SMAP L4 (Qarshi katagi): 2026 bahor–yozda taxminiy namlik ~41% pasaygan (mintaqaviy katakli baho).' : 'NASA POWER 96 → 104 hot days/yr; NASA SMAP L4 Karshi reference grid indicates ~41% seasonal moisture decline in 2026 (regional gridded estimate).'],
       ['0:22–0:34', uz ? 'Dala roʻyxatga olish (Demo)' : 'Field Registration (Demo)', uz ? '25 ga Beshkent namuna dalasi: ekin tarixi, sugʻorish usuli va ixtiyoriy ECe.' : 'Load Beshkent Simulated Demo (25 ha): crop history, furrow method, optional lab ECe.'],
       ['0:34–0:48', uz ? 'Yer kuzatuvi shaffofligi' : 'EO Data Transparency', uz ? 'NASA POWER + SMAP + ESA/Copernicus Sentinel-2/Landsat HLS NDVI va manbalar jadvali.' : 'NASA POWER, SMAP, ESA/Copernicus Sentinel-2 + Landsat HLS 30 m NDVI & provenance table.'],
       ['0:48–1:02', uz ? 'FAO-56 suv kalkulyatori' : 'FAO-56 Water Calculator', uz ? 'ETc = Kc × ET0, 1 mm/ga = 10 m³, 14 ekin boʻyicha sof va brutto suv taqqoslashi.' : 'ETc = Kc × ET0, 1 mm/ha = 10 m³, net & gross field delivery across Uzbekistan crops.'],
@@ -1008,7 +1013,7 @@
     // 5 Green Spark Evaluation Pillars
     h += "<div class='grid3' style='margin-bottom:16px'>" +
       "<div class='card scen-card scen-soil'><h3>" + (uz ? 'Ekologik muhofaza' : 'Environmental Protection') + "</h3><p class='field-hint'>" + (uz ? 'FAO-56 suv byudjeti, dukkakli tanaffuslar, qishki/koʻp yillik tuproq qoplami va takroriy ekishni cheklash orqali suv va tuproqqa yuklamani kamaytirishga yordam beradi.' : 'Directly addresses agricultural water pressure and soil degradation through FAO-56 water budgeting, legume breaks, soil cover, and monoculture avoidance.') + "</p></div>" +
-      "<div class='card scen-card scen-water'><h3>" + (uz ? 'Texnik amalga oshirish va innovatsiya' : 'Innovation & Technical Feasibility') + "</h3><p class='field-hint'>" + (uz ? 'Ishlaydigan prototip: jonli NASA POWER API, haqiqiy NASA SMAP va ESA Sentinel-2/HLS qatlamlari, FAO-56 kalkulyator va 5 yillik optimizator.' : 'Working end-to-end prototype combining Earth observation (NASA POWER, SMAP, ESA Sentinel-2/HLS), FAO-56 calculations, exact 5-year optimization, and EcoScore 0–100.') + "</p></div>" +
+      "<div class='card scen-card scen-water'><h3>" + (uz ? 'Texnik amalga oshirish va innovatsiya' : 'Innovation & Technical Feasibility') + "</h3><p class='field-hint'>" + (uz ? 'Brauzerda ishlovchi hisoblash mexanizmli ikki tilli veb-ilova, oldindan tayyorlangan ekologik maʼlumotlar, ixtiyoriy NASA POWER oylik iqlim soʻrovi va avtomatlashtirilgan testlar.' : 'Bilingual web application with a browser-based calculation engine, preprocessed environmental datasets, optional NASA POWER climatology lookup, and automated tests.') + "</p></div>" +
       "<div class='card scen-card scen-profit'><h3>" + (uz ? 'Iqtisodiy va ijtimoiy taʼsir' : 'Economic & Social Impact') + "</h3><p class='field-hint'>" + (uz ? 'Fermer daromadini ekologik barqarorlik bilan birga shaffof taqqoslaydi (±15% taxminiy oraliq), oʻzbek tilida tushunarli tahlil va PDF hisobot beradi.' : 'Supports farmers with transparent trade-offs between water, soil, and estimated returns (±15% range) in Uzbek Latin and English — without fabricating savings.') + "</p></div>" +
       "</div>";
 
@@ -1033,11 +1038,11 @@
       "<div style='display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px'><a class='btn sm' href='greenspark-deck/index.html' target='_blank' rel='noopener'>" + (uz ? 'Toʻliq ekranda ochish' : 'Open Fullscreen Deck') + "</a></div>" +
       (S.showDeckPreview ? "<iframe src='greenspark-deck/index.html' title='Green Spark 2026 Deck' style='width:100%;height:340px;border:1px solid var(--line);border-radius:10px'></iframe>" : '') +
       "</div>" +
-      "<div class='card'><div class='eyebrow'>" + (uz ? 'YANGI VIDEO SSENARIY VA STORIBORD' : 'GREEN SPARK VIDEO SCRIPT & STORYBOARD') + "</div>" +
-      "<h3>" + (uz ? '90 soniyalik ekologik video rejasi' : '90-Second Environmental Video Storyboard') + "</h3>" +
+      "<div class='card'><div class='eyebrow'>" + (uz ? 'VIDEO SSENARIY VA STORIBORD (MARKDOWN — TAYYOR MP4 EMAS)' : 'GREEN SPARK VIDEO SCRIPT & STORYBOARD (SCRIPT ONLY)') + "</div>" +
+      "<h3>" + (uz ? '90 soniyalik ekologik video ssenariysi (hali montaj qilinmagan)' : '90-Second Environmental Video Storyboard (Markdown Script)') + "</h3>" +
       "<p class='field-hint' style='margin-bottom:8px'>" + (uz
-        ? 'Asl NASA Space Apps videosi (.mp4) tahrirlanuvchi loyiha fayllarisiz tayyor video boʻlgani sababli oʻzgarishsiz arxivda saqlangan. Quyida Green Spark 2026 uchun yangi ssenariy:'
-        : 'Because the original NASA Space Apps video is a rendered MP4 without editable timeline source files, it is preserved unchanged in Original Project. Below is the new Green Spark 2026 storyboard:') + "</p>" +
+        ? 'Green Spark videosi hozircha faqat Markdown ssenariy va storibord koʻrinishida mavjud (yangi MP4 fayl hali yaratilmagan). Asl NASA Space Apps videosi (web/video/dalashift.mp4) oʻzgarishsiz Original Project arxivida saqlangan:'
+        : 'The Green Spark video currently exists as a Markdown script and storyboard only (no new rendered MP4 file exists yet). The original NASA Space Apps video remains preserved unchanged in Original Project:') + "</p>" +
       "<div class='tablewrap'><table><tr><th>" + (uz ? 'Vaqt' : 'Time') + "</th><th>" + (uz ? 'Sahna' : 'Scene') + "</th><th>" + (uz ? 'Mazmun' : 'Visual & Message') + "</th></tr>" +
       storyboard.map(function (r) {
         return "<tr><td style='white-space:nowrap'><b>" + r[0] + "</b></td><td>" + esc(r[1]) + "</td><td class='field-hint'>" + esc(r[2]) + "</td></tr>";
@@ -1057,20 +1062,19 @@
 
     // Scientific Methodology Cards
     h += "<div class='grid2' style='margin-bottom:16px'>" +
-      "<div class='card'><h3>1. " + (uz ? 'Iqlim va FAO-56 suv hisob-kitobi' : 'Climate & FAO-56 Crop Water Methodology') + "</h3>" +
+      "<div class='card'><h3>1. " + (uz ? 'Iqlim va FAO-56 suv hisob-kitobi' : 'Climate & FAO-56 Estimated Crop Water Methodology') + "</h3>" +
       "<ul style='padding-left:18px;font-size:.86rem'>" +
-      "<li><b>Reference ET0:</b> FAO-56 Penman-Monteith (Allen et al., 1998, Eq. 6) computed from daily NASA POWER meteorology (<code>T2M_MAX, T2M_MIN, RH2M, WS2M, ALLSKY_SFC_SW_DWN</code>).</li>" +
-      "<li><b>Crop ETc:</b> <code>ETc = Kc × ET0</code> using FAO-56 Table 12 crop coefficients adjusted for local wind and minimum humidity via FAO-56 Eq. 62.</li>" +
-      "<li><b>Effective Rain (Peff):</b> USDA-SCS monthly formula (FAO CROPWAT 8 default), capped at monthly crop ETc.</li>" +
-      "<li><b>Units &amp; Gross Delivery:</b> Exact <code>1 mm × 1 ha = 10 m³</code>. Gross irrigation divides net need by field application efficiency (Brouwer et al., 1989, editable).</li>" +
-      "<li><b>MERRA-2 Desert Bias:</b> Reanalysis omits oasis irrigation, overestimating ET0; crop calculations apply an editable provisional <code>×0.80</code> correction (or ECOSTRESS calibration when ≥5 clear summer days exist).</li>" +
+      "<li><b>Reference ET0:</b> FAO-56 Penman-Monteith (Allen et al., 1998, Eq. 6) computed from preprocessed daily NASA POWER meteorology (coarse ~50 km MERRA-2 grid). Optional in-app NASA POWER queries use <code>/api/temporal/climatology/point</code> (monthly climate normals, informational only).</li>" +
+      "<li><b>Crop Water Estimates:</b> FAO-56-based estimated crop water requirement (<code>ETc = Kc × ET0</code>) using Table 12 crop coefficients adjusted for local wind and humidity (Eq. 62) minus USDA-SCS effective precipitation. All outputs are model estimates, not metered farm consumption.</li>" +
+      "<li><b>Units &amp; Gross Delivery:</b> Unit conversion <code>1 mm × 1 ha = 10 m³</code>. Gross irrigation divides net estimate by assumed field application efficiency (Brouwer et al., 1989, editable).</li>" +
+      "<li><b>Provisional ET0 Factor &amp; ECOSTRESS Status:</b> Crop calculations currently use a provisional <code>×0.80</code> bias factor for MERRA-2 arid-oasis bias, which requires local validation. ECOSTRESS calibration requires ≥5 clear summer scenes; the current Karshi dataset has only 2 clear scenes, so ECOSTRESS is an additional exploratory observation source (not used to calibrate the current 0.80 factor; calibration remains supported when sufficient data arrive).</li>" +
       "</ul></div>" +
-      "<div class='card'><h3>2. " + (uz ? 'Almashlab ekish va EcoScore mantiqi' : 'Rotation Engine & EcoScore Logic') + "</h3>" +
+      "<div class='card'><h3>2. " + (uz ? 'Almashlab ekish, EcoScore va arxitektura' : 'Rotation Engine, EcoScore & Architecture Notes') + "</h3>" +
       "<ul style='padding-left:18px;font-size:.86rem'>" +
-      "<li><b>Exact Enumeration:</b> Evaluates all valid 5-year crop sequences (up to 14⁵ = 537,824) against hard agronomic rules: max 2 consecutive cotton years, no same botanical family 3 years running (perennial alfalfa exempt), alfalfa stands 2–3 years, fresh-market area cap (≤25%), and farmer-specified water budget &amp; crop history.</li>" +
-      "<li><b>Three Scenarios:</b> Economic Priority (max discounted return), Water Efficiency (min total irrigation), Soil Sustainability (max EcoScore / diversity / legumes / cover / salinity fit).</li>" +
-      "<li><b>EcoScore (0–100):</b> Transparent weighted sum: Water Efficiency (30%), Rotation Diversity (20%), Monoculture Avoidance (15%), Legume Integration (15%), Soil Conservation (10%), Field Compatibility (10%).</li>" +
-      "<li><b>Data Distinction:</b> Explicitly separates <i>Direct Measurements</i> (user soil lab tests), <i>Satellite Observations</i> (ESA/Copernicus Sentinel-2, NASA/USGS Landsat, SMAP, ECOSTRESS), <i>Model Estimates</i> (FAO-56 ETc, EcoScore, ±15% returns), and <i>Simulated Demo Data</i>.</li>" +
+      "<li><b>5-Year Enumeration:</b> Evaluates valid 5-year sequences against agronomic rules: max 2 consecutive cotton years, no same botanical family 3 years running (alfalfa exempt), alfalfa stands 2–3 years, fresh-market cap (≤25%), and user water budget &amp; crop history.</li>" +
+      "<li><b>EcoScore (0–100):</b> Rule-based decision-support indicator (not a lab soil measurement): Water Efficiency (30%), Rotation Diversity (20%), Monoculture Avoidance (15%), Legume Integration (15%), Soil Conservation (10%), Field Compatibility (10%, per-crop-year FAO-29 salinity penalty when measured).</li>" +
+      "<li><b>Satellite Coverage Limits:</b> Prepared SMAP L4 (9 km gridded model-assimilated estimate) and HLS (30 m point-based series, not a whole-farm polygon average) currently cover Karshi and Fergana pilot reference locations only. Other regions map to predefined regional reference stations.</li>" +
+      "<li><b>Static Architecture &amp; Local Storage:</b> Deployed as a static bilingual web application (<code>https://dala-shift.netlify.app/</code>) with a browser-based JavaScript calculation engine and preprocessed JSON datasets. Saved fields are stored in browser <code>localStorage</code> and are not synchronized across devices or accounts. A separate standalone Streamlit app exists in the repository and is not connected as a backend to the Netlify frontend.</li>" +
       "</ul></div></div>";
 
     // Limitations

@@ -290,3 +290,145 @@ def test_web_js_files_have_valid_syntax_and_engine_runs():
     payload = json.loads(r.stdout.strip())
     assert payload["soil_eco"] >= payload["base_eco"]
     assert payload["cotton_gross_25ha"] > 0
+
+
+def test_python_and_js_ecoscore_parity_across_all_scenarios_and_repeated_salinity():
+    """Python and browser JS EcoScore implementations must match identically on every component
+    and overall score across Economic, Water, Soil Sustainability, Balanced, and Baseline plans,
+    including repeated crop-year salinity violations."""
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node not installed")
+
+    f = SAMPLE_DEMO_FARM
+    prof = FieldProfile(
+        field_name=f["field_name"], region=f["region"], district=f["district"],
+        area_ha=f["area_ha"], lat=f["lat"], lon=f["lon"],
+        water_budget_m3_ha=f["water_budget_m3_ha"], irrigation_method=f["irrigation_method"],
+        previous_crops=list(f["previous_crops"]), soil_type=f["soil_type"],
+        soil_salinity_ece=f["soil_salinity_ece"], soil_organic_matter_pct=f["soil_organic_matter_pct"],
+        is_demo=True,
+    )
+    py_res = plan_field_greenspark(PLANNER["Karshi_field1"], prof)
+
+    # Also test an explicit repeated salt-sensitive crop sequence (chickpea x2 under ECe=3.2 dS/m)
+    from dalashift.planner import evaluate_plan, make_context
+    ctx = make_context(PLANNER["Karshi_field1"]["baseline"], 8000.0, 0.1, 2)
+    rep_plan = evaluate_plan(["chickpea", "winter_wheat", "chickpea", "winter_wheat", "barley"], ctx, "repeat_sal")
+    py_rep_eco = compute_ecoscore(
+        rep_plan, PLANNER["Karshi_field1"]["baseline"], 8000.0,
+        previous_crops=list(f["previous_crops"]), soil_salinity_ece=3.2,
+        soil_organic_matter_pct=1.1, soil_type="loam", irrigation_method="furrow",
+    )
+
+    script = """
+    const fs = require('fs'), vm = require('vm');
+    const ctx = { window: {}, globalThis: {} };
+    vm.createContext(ctx);
+    vm.runInContext(fs.readFileSync(process.argv[1], 'utf8'), ctx);
+    const E = ctx.window.DalaEngine;
+    const D = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
+    const st = D.stations.Karshi;
+    const demo = Object.assign({}, D.sample_demo_farm);
+    const run = E.optimizeFieldRotation(st, demo, D, 'en', null, 'baseline');
+    const out = {};
+    for (const [k, p] of Object.entries(run.plans).concat([['baseline', run.baseline]])) {
+      const comps = {};
+      p.ecoscore.components.forEach(c => { comps[c.key] = c.score; });
+      out[k] = { sequence: p.sequence, score: p.ecoscore.score, grade: p.ecoscore.grade, components: comps };
+    }
+    const repRun = E.optimizeFieldRotation(st, demo, D, 'en', ['chickpea', 'winter_wheat', 'chickpea', 'winter_wheat', 'barley'], 'baseline');
+    const repComps = {};
+    repRun.baseline.ecoscore.components.forEach(c => { repComps[c.key] = c.score; });
+    out.repeat_sal = { score: repRun.baseline.ecoscore.score, grade: repRun.baseline.ecoscore.grade, components: repComps };
+    console.log(JSON.stringify(out));
+    """
+    r = subprocess.run([node, "-e", script, str(ROOT / "web/engine.js"), str(ROOT / "web/data.json")],
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    js_out = json.loads(r.stdout.strip())
+
+    for k in ("profit", "water", "soil_sustainability", "balanced"):
+        py_p = py_res["plans"][k]
+        js_p = js_out[k]
+        assert js_p["sequence"] == py_p["sequence"], f"Sequence mismatch for {k}"
+        assert js_p["score"] == py_p["ecoscore"]["score"], f"Score mismatch for {k}: JS={js_p['score']} PY={py_p['ecoscore']['score']}"
+        assert js_p["grade"] == py_p["ecoscore"]["grade"], f"Grade mismatch for {k}"
+        for ck, cv in py_p["ecoscore"]["components"].items():
+            assert js_p["components"][ck] == pytest.approx(cv["score"], abs=1e-9), f"{k}.{ck}: JS={js_p['components'][ck]} PY={cv['score']}"
+
+    # Baseline parity
+    assert js_out["baseline"]["score"] == py_res["baseline"]["ecoscore"]["score"]
+    for ck, cv in py_res["baseline"]["ecoscore"]["components"].items():
+        assert js_out["baseline"]["components"][ck] == pytest.approx(cv["score"], abs=1e-9)
+
+    # Repeated salinity-violation regression parity (chickpea appears 2x at ECe 3.2 > 2.0)
+    assert py_rep_eco["components"]["field_compatibility"]["score"] == pytest.approx(4.6, abs=1e-9)
+    assert js_out["repeat_sal"]["score"] == py_rep_eco["score"]
+    assert js_out["repeat_sal"]["components"]["field_compatibility"] == pytest.approx(4.6, abs=1e-9)
+
+    # Verify Green Spark HTML presentation displays the exact matching EcoScores
+    deck_html = (ROOT / "web/greenspark-deck/index.html").read_text(encoding="utf-8")
+    for k in ("profit", "water", "soil_sustainability"):
+        sc = py_res["plans"][k]["ecoscore"]["score"]
+        assert f"{sc}/100" in deck_html, f"Expected {k} EcoScore {sc}/100 in Green Spark deck"
+
+
+def test_audit_scientific_claims_api_labels_coverage_and_urls():
+    """Guardrail regression test for the Green Spark scientific & technical audit findings."""
+    app_js = (ROOT / "web/app.js").read_text(encoding="utf-8")
+    deck_html = (ROOT / "web/greenspark-deck/index.html").read_text(encoding="utf-8")
+    script_md = (ROOT / "docs/greenspark_video_script.md").read_text(encoding="utf-8")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+
+    # 1. No unsupported "without canal water" causal claim in Green Spark materials
+    for name, txt in [("app.js", app_js), ("greenspark-deck", deck_html), ("video_script", script_md)]:
+        assert "without canal water" not in txt.lower(), f"Unsupported SMAP causal claim in {name}"
+        assert "without canal irrigation" not in txt.lower(), f"Unsupported SMAP causal claim in {name}"
+
+    # 2. Accurate NASA POWER climatology labels (not "Fetch Live NASA POWER API")
+    assert "Fetch Live NASA POWER API" not in app_js
+    assert "Fetch NASA POWER Climate Data" in app_js
+    assert "NASA POWER Monthly Climatology Retrieved" in app_js
+    assert "Monthly climate normals" in app_js
+
+    # 3. No misleading "Streamlit backend" claim; accurate static architecture & localStorage note
+    assert "Streamlit backend" not in deck_html
+    assert "Streamlit backend" not in app_js
+    assert "localStorage" in app_js and "localStorage" in deck_html
+
+    # 4. Accurate website URL in active Green Spark docs and deck
+    assert "https://dala-shift.netlify.app/" in readme
+    assert "https://dala-shift.netlify.app/" in deck_html
+    assert "https://dala-shift.netlify.app/" in script_md
+    assert "https://dalashift.netlify.app" not in deck_html
+    assert "https://dalashift.netlify.app" not in script_md
+
+    # 5. Unsupported satellite locations must never fabricate SMAP or HLS coverage
+    web_data = json.loads((ROOT / "web/data.json").read_text(encoding="utf-8"))
+    assert web_data["stations"]["Karshi"]["smap"] is not None
+    assert web_data["stations"]["Karshi"]["hls"] is not None
+    assert web_data["stations"]["Navoi"]["smap"] is None
+    assert web_data["stations"]["Navoi"]["hls"] is None
+    assert web_data["stations"]["Nukus"]["smap"] is None
+    assert web_data["stations"]["Nukus"]["hls"] is None
+
+    # 6. NASA POWER climatology API error handling in JS engine
+    node = shutil.which("node")
+    if node:
+        err_test = """
+        const fs = require('fs'), vm = require('vm');
+        const ctx = {
+          window: {}, globalThis: {},
+          fetch: () => Promise.resolve({ ok: false, status: 503 })
+        };
+        vm.createContext(ctx);
+        vm.runInContext(fs.readFileSync(process.argv[1], 'utf8'), ctx);
+        ctx.window.DalaEngine.fetchLiveNasaPower(38.92, 65.62).then(
+          () => { process.exit(2); },
+          (err) => { if (!String(err.message).includes('503')) process.exit(3); console.log('HANDLED_503'); }
+        );
+        """
+        r = subprocess.run([node, "-e", err_test, str(ROOT / "web/engine.js")], capture_output=True, text=True)
+        assert r.returncode == 0 and "HANDLED_503" in r.stdout, r.stderr
+

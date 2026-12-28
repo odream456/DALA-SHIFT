@@ -92,7 +92,7 @@ SLIDES = f"""
   <h1><img class="logo" src="img/dalashift_logo_light.png" alt="DalaShift"></h1>
   <p class="lead">Smarter Agriculture. Healthier Soil. More Efficient Water Use.</p>
   <p class="subhero">Satellite-powered environmental decision support and five-year sustainable crop rotation planning for irrigated fields in Uzbekistan.</p>
-  <p class="meta">Team KarPS · Evolved from NASA Space Apps 2026 (Original project archived separately)</p>
+  <p class="meta">Team KarPS · Live prototype: <b>https://dala-shift.netlify.app/</b> · Original NASA Space Apps 2026 project archived separately</p>
 </section>
 
 <section>
@@ -105,59 +105,59 @@ SLIDES = f"""
       <p>Freshwater pressure is intensifying across Central Asia (FAO AQUASTAT). At Karshi, NASA POWER shows very hot days (&gt;35 °C) rose from <b>{k_then}</b> to <b>{k_now}/yr</b> and seasonal rain fell <b>{rain_then} → {rain_now} mm</b>.</p>
     </div>
     <div class="card">
-      <div class="kpi">{f"−{SMAP_K['drop_pct']} %" if SMAP_K else "Dry"}</div>
-      <h3>Soil Moisture Depletion &amp; Degradation</h3>
-      <p>{f"NASA SMAP L4 shows root-zone soil moisture falls {SMAP_K['drop_pct']}% from spring to summer without canal water ({SMAP_K['year']})." if SMAP_K else "Arid summers make soil heavily dependent on irrigation."} Repeated high-demand monoculture strains soil structure and organic matter.</p>
+      <div class="kpi">{f"~{SMAP_K['drop_pct']} %" if SMAP_K else "Dry"}</div>
+      <h3>Seasonal Soil Moisture Decline</h3>
+      <p>{f"NASA SMAP L4 data for the Karshi reference grid indicate an approximately {SMAP_K['drop_pct']}% decline in estimated root-zone soil moisture between spring ({SMAP_K['spring']:.3f}) and summer ({SMAP_K['summer']:.3f} m³/m³) {SMAP_K['year']}. This is a regional gridded estimate, not a direct measurement of an individual farm or its irrigation supply." if SMAP_K else "Arid summers increase seasonal soil moisture stress."} Repeated high-demand monoculture strains soil structure and organic matter.</p>
     </div>
     <div class="card">
       <div class="kpi">1 Year</div>
       <h3>Short-Term Planning Gap</h3>
-      <p>Farmers rarely have accessible tools linking satellite climate observations, FAO-56 crop water budgets, and multi-year rotation sustainability at the field level.</p>
+      <p>Farmers rarely have accessible tools linking satellite climate observations, FAO-56-based estimated crop water budgets, and multi-year rotation sustainability.</p>
     </div>
   </div>
-  <p class="footnote">Sources: NASA POWER (1991–2026, MERRA-2 ~50 km), NASA SMAP L4 (~9 km), FAO AQUASTAT. Seasonal atmospheric water demand (ET0) increased ~{et0_delta_m3:,.0f} m³/ha/yr at Karshi.</p>
+  <p class="footnote">Sources: NASA POWER (1991–2026, coarse ~50 km MERRA-2 grid), NASA SMAP L4 (~9 km gridded estimate, Karshi pilot), FAO AQUASTAT. Reference ET0 increased ~{et0_delta_m3:,.0f} m³/ha/yr at Karshi.</p>
 </section>
 
 <section>
   <img class="corner" src="img/dalashift_mark.png" alt="">
   <h2>2. Our Ecological Technology: Transparent Science, Not a Black Box</h2>
   <div class="grid4">
-    <div class="stepcard"><b>01 · Register Field</b><p>Area (ha), coordinates, 2–5 yr crop history, irrigation method, and optional lab soil tests (skippable — never fabricated).</p></div>
-    <div class="stepcard"><b>02 · Observe Climate &amp; Satellites</b><p>NASA POWER meteorology, NASA SMAP soil moisture, ESA/Copernicus Sentinel-2 + NASA/USGS Landsat (HLS 30 m) NDVI, NASA ECOSTRESS.</p></div>
-    <div class="stepcard"><b>03 · Compute FAO-56 Water</b><p>Exact <code>ETc = Kc × ET0</code>, USDA-SCS effective rain, 1 mm/ha = 10 m³, net &amp; gross field delivery by irrigation efficiency.</p></div>
-    <div class="stepcard"><b>04 · Optimize 5-Year Rotation</b><p>Evaluates every valid 5-year sequence across Economic, Water Efficiency, and Soil Sustainability scenarios with a 0–100 EcoScore.</p></div>
+    <div class="stepcard"><b>01 · Register Field</b><p>Area (ha), coordinates, 2–5 yr crop history, irrigation method, and optional lab soil tests (skippable — never fabricated; stored locally in browser <code>localStorage</code>).</p></div>
+    <div class="stepcard"><b>02 · Observe Climate &amp; Satellites</b><p>NASA POWER meteorology (~50 km), NASA SMAP L4 &amp; ESA/Copernicus Sentinel-2 + Landsat HLS (Karshi &amp; Fergana pilots), optional NASA POWER monthly climatology lookup.</p></div>
+    <div class="stepcard"><b>03 · Estimate FAO-56 Water</b><p>FAO-56-based estimated crop water requirement (<code>ETc = Kc × ET0</code>), USDA-SCS effective rain, 1 mm/ha = 10 m³, net &amp; gross field delivery by assumed irrigation efficiency.</p></div>
+    <div class="stepcard"><b>04 · Optimize 5-Year Rotation</b><p>Browser-based engine evaluates valid 5-year sequences across Economic, Water Efficiency, and Soil Sustainability scenarios with a transparent 0–100 rule-based EcoScore.</p></div>
   </div>
-  <div class="callout">No fabricated AI guesses: every recommendation is backed by documented FAO-56 / FAO-29 formulas, explicit agronomic constraints, and visible uncertainty notes.</div>
+  <div class="callout">No fabricated AI guesses: every recommendation is backed by documented FAO-56 / FAO-29 formulas, explicit agronomic constraints, and visible data-coverage and uncertainty notes.</div>
 </section>
 
 <section>
   <img class="corner" src="img/dalashift_mark.png" alt="">
-  <h2>3. Earth Observation &amp; Data Provenance</h2>
+  <h2>3. Earth Observation, Coverage &amp; Provenance</h2>
   <table class="dt">
-    <thead><tr><th>Dataset</th><th>Agency / Source</th><th>Spatial Resolution</th><th>Role in DalaShift</th><th>Transparency / Limit</th></tr></thead>
+    <thead><tr><th>Dataset</th><th>Agency / Source</th><th>Resolution &amp; Coverage</th><th>Role in DalaShift</th><th>Transparency / Limit</th></tr></thead>
     <tbody>
-      <tr><td><b>POWER Daily</b></td><td>NASA LaRC (MERRA-2)</td><td>~50 km (0.5° × 0.625°)</td><td>Tmax, Tmin, RH, Wind, Solar → FAO-56 ET0</td><td>District-scale; provisional ×0.80 desert-bias correction</td></tr>
-      <tr><td><b>SMAP L4</b></td><td>NASA / NSIDC</td><td>~9 km (3-hourly)</td><td>Root-zone soil moisture drying context</td><td>Model + satellite; does not simulate canal irrigation</td></tr>
-      <tr><td><b>HLS NDVI</b></td><td>ESA/Copernicus Sentinel-2 + NASA/USGS Landsat</td><td>30 m (field-scale)</td><td>Vegetation greenness &amp; crop calendar verification</td><td>Optical; cloud-masked with Fmask</td></tr>
-      <tr><td><b>ECOSTRESS</b></td><td>NASA LP DAAC</td><td>70 m</td><td>Evaporative Stress Index &amp; ET calibration</td><td>Limited clear-sky overpasses</td></tr>
-      <tr><td><b>Soil Tests</b></td><td>Farmer / Lab input</td><td>Field-level</td><td>Salinity (FAO-29 ECe) &amp; organic matter check</td><td>Satellites do NOT measure field salinity; user optional</td></tr>
+      <tr><td><b>POWER Daily</b></td><td>NASA LaRC (MERRA-2)</td><td>Coarse ~50 km · 6 reference stations</td><td>Tmax, Tmin, RH, Wind, Solar → FAO-56 ET0</td><td>Provisional ×0.80 oasis bias factor (needs local validation); optional monthly climatology lookup</td></tr>
+      <tr><td><b>SMAP L4</b></td><td>NASA / NSIDC</td><td>~9 km gridded · Karshi &amp; Fergana pilots</td><td>Regional seasonal root-zone moisture context</td><td>Model-assimilated gridded estimate; not a farm-level irrigation measurement</td></tr>
+      <tr><td><b>HLS NDVI</b></td><td>ESA/Copernicus Sentinel-2 + NASA/USGS Landsat</td><td>30 m point series · Karshi &amp; Fergana pilots</td><td>Reference-point greenness &amp; crop calendar check</td><td>Point-based series (not a whole-farm polygon average); Fmask cloud-screened</td></tr>
+      <tr><td><b>ECOSTRESS</b></td><td>NASA LP DAAC</td><td>70 m · Exploratory (Karshi: 2 clear scenes)</td><td>Additional exploratory observation source</td><td>&lt;5 clear summer days — NOT used to calibrate current 0.80 ET0 factor (future calibration supported)</td></tr>
+      <tr><td><b>Soil Tests</b></td><td>Farmer / Lab input</td><td>Field-level (optional)</td><td>Salinity (FAO-29 ECe) &amp; organic matter check</td><td>Satellites do NOT measure field salinity; never fabricated when omitted</td></tr>
     </tbody>
   </table>
 </section>
 
 <section>
   <img class="corner" src="img/dalashift_mark.png" alt="">
-  <h2>4. FAO-56 Scientific Crop Water Calculator (Illustrative 25 ha Field)</h2>
-  <p class="subtop">Sample Demo Farm (Simulated, Kashkadarya / Karshi climate · Furrow irrigation ~55% indicative efficiency)</p>
+  <h2>4. FAO-56-Based Estimated Crop Water Calculator (Simulated 25 ha Field)</h2>
+  <p class="subtop">Sample Demo Farm (Simulated, Kashkadarya / Karshi regional reference · Furrow ~55% assumed efficiency · Provisional ×0.80 ET0)</p>
   <table class="dt">
-    <thead><tr><th>Crop</th><th>FAO-56 Kc (ini/mid/end)</th><th>ETc (mm)</th><th>Net Need (m³/ha)</th><th>Gross Furrow (m³/ha)</th><th>25 ha Gross Delivery</th></tr></thead>
+    <thead><tr><th>Crop</th><th>FAO-56 Kc (ini/mid/end)</th><th>Est. ETc (mm)</th><th>Est. Net (m³/ha)</th><th>Est. Gross Furrow (m³/ha)</th><th>25 ha Est. Gross</th></tr></thead>
     <tbody>
       <tr><td><b>Cotton</b></td><td>0.35 / 1.18 / 0.60</td><td>{wc_cotton['water_balance_mm']['etc_mm']:.0f}</td><td><b>{wc_cotton['per_hectare_m3']['net_m3_ha']:,}</b></td><td>{wc_cotton['per_hectare_m3']['gross_m3_ha']:,}</td><td class="bad">{wc_cotton['whole_field_m3']['gross_m3']:,} m³</td></tr>
       <tr><td><b>Winter Wheat</b></td><td>0.40 / 1.15 / 0.30</td><td>{wc_wheat['water_balance_mm']['etc_mm']:.0f}</td><td><b>{wc_wheat['per_hectare_m3']['net_m3_ha']:,}</b></td><td>{wc_wheat['per_hectare_m3']['gross_m3_ha']:,}</td><td class="ok">{wc_wheat['whole_field_m3']['gross_m3']:,} m³</td></tr>
       <tr><td><b>Chickpea (Legume)</b></td><td>0.40 / 1.00 / 0.35</td><td>{wc_chick['water_balance_mm']['etc_mm']:.0f}</td><td><b>{wc_chick['per_hectare_m3']['net_m3_ha']:,}</b></td><td>{wc_chick['per_hectare_m3']['gross_m3_ha']:,}</td><td class="ok">{wc_chick['whole_field_m3']['gross_m3']:,} m³</td></tr>
     </tbody>
   </table>
-  <p class="footnote">Model estimates (FAO-56 Allen et al., 1998; Brouwer et al., 1989 indicative efficiency), NOT metered consumption. Farmers can edit Kc, efficiency, and area directly in the app.</p>
+  <p class="footnote">FAO-56-based model estimates (Allen et al., 1998; Brouwer et al., 1989 indicative efficiency), NOT metered consumption. Actual farm water use requires field measurement; both irrigation efficiency and the provisional 0.80 ET0 correction require local calibration.</p>
 </section>
 
 <section>
@@ -173,12 +173,12 @@ SLIDES = f"""
       <tr class="soilRow"><td><b>C · Soil Sustainability</b></td><td>{seq_str(p_soil)}</td><td class="ok">{p_soil['water_per_year']:,.0f}</td><td class="ok"><b>{p_soil['ecoscore']['score']}/100 ({p_soil['ecoscore']['grade']})</b></td><td class="ok">{p_soil['field_water_total_net_m3']:,} m³</td></tr>
     </tbody>
   </table>
-  <p class="footnote">Actual water savings and soil outcomes depend on rainfall, irrigation management, drainage, and field implementation. Checked across {gs_run['n_sequences']:,} candidate sequences.</p>
+  <p class="footnote">Python &amp; browser JS engines produce identical EcoScores across all scenarios. Actual water savings and soil outcomes depend on rainfall, irrigation management, drainage, and field implementation. Checked across {gs_run['n_sequences']:,} candidate sequences.</p>
 </section>
 
 <section>
   <img class="corner" src="img/dalashift_mark.png" alt="">
-  <h2>6. DalaShift EcoScore (0–100): Transparent Environmental Scoring</h2>
+  <h2>6. DalaShift EcoScore (0–100): Transparent Rule-Based Indicator</h2>
   <div class="grid2">
     <div class="card">
       <div class="ecohead">
@@ -190,9 +190,9 @@ SLIDES = f"""
     <div class="card">
       <h3>Why Judges &amp; Agronomists Can Trust It</h3>
       <ul class="clean">
-        <li><b>Documented weights:</b> 30% Water, 20% Diversity, 15% Monoculture avoidance, 15% Legumes, 10% Soil cover, 10% Field/salinity compatibility.</li>
+        <li><b>Documented weights:</b> 30% Water, 20% Diversity, 15% Monoculture avoidance, 15% Legumes, 10% Soil cover, 10% Field/salinity compatibility (per-crop-year FAO-29 ECe penalty).</li>
         <li><b>Explicit uncertainty:</b> Missing soil tests or crop history trigger visible caveats instead of fabricated scores.</li>
-        <li><b>Honest scope:</b> Positioned as a transparent decision-support indicator, not a lab soil-carbon measurement.</li>
+        <li><b>Honest scope:</b> Positioned as a transparent rule-based decision-support indicator, not a lab soil-carbon measurement.</li>
         <li><b>Exportable report:</b> One-click printable PDF analysis report for farmers, agronomists, and Water User Associations.</li>
       </ul>
     </div>
@@ -201,27 +201,27 @@ SLIDES = f"""
 
 <section>
   <img class="corner" src="img/dalashift_mark.png" alt="">
-  <h2>7. Feasibility, Scalability &amp; Green Spark 2026 Impact</h2>
+  <h2>7. Architecture, Feasibility &amp; Path to Scale</h2>
   <div class="grid2">
     <div class="card">
-      <h3>Working Prototype Ready Today</h3>
+      <h3>Deployed Static Web Prototype</h3>
       <ul class="clean">
-        <li>Bilingual web platform (<b>Oʻzbekcha / English</b>) + Streamlit backend + automated test suite.</li>
-        <li>Live optional <b>NASA POWER API</b> lookup for any coordinates + verified 35-year archive.</li>
-        <li>Full field registration, FAO-56 calculator, 3-scenario 5-year planner, custom plan comparator, and printable PDF report.</li>
-        <li>Zero-login <b>Simulated Demo Mode</b> ready for immediate judge testing.</li>
+        <li>Bilingual web application (<b>Oʻzbekcha / English</b>) with a browser-based calculation engine, preprocessed environmental datasets, optional NASA POWER climatology lookup, and automated tests.</li>
+        <li>Static Netlify hosting (<b>https://dala-shift.netlify.app/</b>); saved fields persist in browser <code>localStorage</code> (not synced across accounts/devices).</li>
+        <li>Zero-login <b>Simulated Demo Mode</b>, printable PDF field report, and verified Python/JS calculation parity.</li>
+        <li>Green Spark video script &amp; storyboard prepared in Markdown (original NASA Space Apps video &amp; deck preserved unchanged).</li>
       </ul>
     </div>
     <div class="card">
-      <h3>Path to Scale in Uzbekistan</h3>
+      <h3>Current Limits &amp; Path to Scale</h3>
       <ul class="clean">
-        <li><b>Low compute footprint:</b> ~100 irrigated NASA POWER cells cover Uzbekistan (&lt;250 MB).</li>
-        <li><b>Institutional integration:</b> Partner with Uzcosmos, Ministry of Agriculture, and local Water User Associations for field boundaries and lab soil maps.</li>
-        <li><b>Social impact:</b> Makes environmental and water science understandable in Uzbek Latin for everyday farmers — balancing ecology with farm livelihoods.</li>
+        <li><b>Expand pilot coverage:</b> Extend SMAP/HLS series beyond Karshi &amp; Fergana pilots to all Uzbekistan regions, and move from point samples to polygon-averaged imagery.</li>
+        <li><b>Local calibration:</b> Validate the provisional 0.80 ET0 factor with field lysimeters / sufficient clear-sky ECOSTRESS passes and real local farm cost budgets.</li>
+        <li><b>Institutional rollout:</b> Partner with Uzcosmos, Ministry of Agriculture, and Water User Associations for verified field boundaries and cloud account sync.</li>
       </ul>
     </div>
   </div>
-  <p class="footerline"><b>DalaShift — Green Spark 2026 Edition</b> · Team KarPS · Original NASA Space Apps Deck &amp; Video preserved in archive</p>
+  <p class="footerline"><b>DalaShift — Green Spark 2026 Edition</b> · https://dala-shift.netlify.app/ · Team KarPS · Original NASA Space Apps Deck &amp; Video preserved in archive</p>
 </section>
 """
 

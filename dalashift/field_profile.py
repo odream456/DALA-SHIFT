@@ -36,7 +36,7 @@ from .water_calc import IRRIGATION_METHODS
 
 VALID_SOIL_TYPES = ("unknown", "sandy", "loam", "silt_loam", "clay_loam", "clay")
 
-# Uzbekistan regions mapped to the nearest available NASA POWER station in data/points.csv
+# Uzbekistan regions mapped to predefined regional reference stations in data/points.csv
 UZBEKISTAN_REGIONS: dict[str, dict[str, Any]] = {
     "Kashkadarya": {"uz": "Qashqadaryo", "en": "Kashkadarya", "station": "Karshi_field1", "district": "Karshi", "lat": 38.92, "lon": 65.62},
     "Fergana": {"uz": "Fargʻona", "en": "Fergana", "station": "Fergana_field1", "district": "Fergana", "lat": 40.49, "lon": 71.63},

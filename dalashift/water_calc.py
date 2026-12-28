@@ -272,15 +272,16 @@ def calculate_crop_water(
         "salinity": salinity,
         "missing_parameters": missing_params,
         "assumptions": [
-            "ETc = Kc x ET0 computed via FAO-56 single crop coefficient method (Allen et al., 1998).",
-            f"1 mm over 1 ha = {MM_TO_M3_PER_HA:.0f} m3/ha (exact geometric conversion).",
-            f"NASA POWER MERRA-2 ET0 bias factor applied: x{et0_factor:.2f} (provisional desert-bias adjustment).",
-            f"Irrigation application efficiency: {eff * 100:.0f}% ({'user-supplied' if inputs.irrigation_efficiency is not None else 'FAO indicative default'}).",
-            "Does not include canal conveyance losses upstream of the field or salt-leaching volumes unless measured.",
+            "FAO-56-based estimated crop water requirement (ETc = Kc x ET0, Allen et al., 1998).",
+            f"Unit conversion: 1 mm over 1 ha = {MM_TO_M3_PER_HA:.0f} m3/ha.",
+            f"Provisional MERRA-2 ET0 bias factor applied: x{et0_factor:.2f} (requires local calibration/validation).",
+            f"Assumed irrigation application efficiency: {eff * 100:.0f}% ({'user-supplied' if inputs.irrigation_efficiency is not None else 'FAO indicative default'}).",
+            "Does not include upstream canal conveyance losses or salt-leaching volumes unless measured.",
         ],
         "disclaimer": (
-            "Estimated seasonal crop water requirement based on FAO-56 methodology and climate reanalysis. "
-            "This is NOT measured water consumption; actual field irrigation depends on weather, soil, and management."
+            "FAO-56-based estimated crop water requirement (model estimate). "
+            "This is NOT measured water consumption; actual farm water use requires metered or field-measured data, "
+            "and both irrigation efficiency and the provisional 0.80 ET0 correction affect delivery estimates."
         ),
     }
 

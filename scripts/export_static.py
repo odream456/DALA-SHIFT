@@ -214,11 +214,11 @@ def build() -> dict:
            "planner_config": {"cfg": cfg, "rules": rules, "ecoscore_weights": ECOSCORE_WEIGHTS},
            "sample_demo_farm": SAMPLE_DEMO_FARM,
            "provenance": {
-               "power": {"source": "NASA POWER (LaRC / MERRA-2)", "period": "1991-01-01 to 2026-10-31", "retrieved": "2026-11-14", "resolution": "~50 km (0.5 deg x 0.625 deg)", "type": "historical_reanalysis"},
-               "smap": {"source": "NASA SMAP L4 (SPL4SMGP, NSIDC DAAC via AppEEARS)", "period": "2024-2026", "retrieved": "2026-11-14", "resolution": "~9 km (3-hourly)", "type": "satellite_model"},
-               "hls": {"source": "ESA/Copernicus Sentinel-2 (S30) + NASA/USGS Landsat (L30) HLS via AppEEARS", "period": "2024-2026", "retrieved": "2026-11-14", "resolution": "30 m (field-scale)", "type": "satellite_observation"},
-               "ecostress": {"source": "NASA ECOSTRESS (LP DAAC via AppEEARS)", "period": "2025", "retrieved": "2026-11-14", "resolution": "70 m", "type": "satellite_observation"},
-               "fao56": {"source": "FAO Irrigation & Drainage Paper 56 (Allen et al., 1998) & Paper 29 (Ayers & Westcot, 1985)", "period": "Reference tables", "retrieved": "Documented", "resolution": "Crop-level", "type": "scientific_methodology"},
+               "power": {"source": "NASA POWER (LaRC / MERRA-2)", "period": "1991-01-01 to 2026-10-31", "retrieved": "2026-11-14", "resolution": "Coarse ~50 km (0.5 deg x 0.625 deg)", "type": "historical_reanalysis"},
+               "smap": {"source": "NASA SMAP L4 (SPL4SMGP, NSIDC DAAC via AppEEARS — Karshi & Fergana pilots)", "period": "2024-2026", "retrieved": "2026-11-14", "resolution": "~9 km gridded model-assimilated estimate", "type": "gridded_model_estimate"},
+               "hls": {"source": "ESA/Copernicus Sentinel-2 (S30) + NASA/USGS Landsat (L30) HLS (Karshi & Fergana pilots)", "period": "2024-2026", "retrieved": "2026-11-14", "resolution": "30 m point series (not polygon avg)", "type": "satellite_point_observation"},
+               "ecostress": {"source": "NASA ECOSTRESS (LP DAAC via AppEEARS — exploratory; Karshi <5 summer scenes)", "period": "2025", "retrieved": "2026-11-14", "resolution": "70 m (not used to calibrate 0.80 ET0)", "type": "exploratory_observation"},
+               "fao56": {"source": "FAO Irrigation & Drainage Paper 56 (Allen et al., 1998) & Paper 29 (Ayers & Westcot, 1985)", "period": "Reference tables", "retrieved": "Documented", "resolution": "Crop-level (provisional x0.80 ET0)", "type": "scientific_methodology"},
                "faostat": {"source": "FAOSTAT Uzbekistan Yields (2022-2024) & Producer Prices (2023-2024)", "period": "2022-2024", "retrieved": "2026-11-14", "resolution": "National average", "type": "official_statistics"},
            },
            "stations": {d: _export_station(d, f"{d}_field1", summary, planner, recs, pts, water)
